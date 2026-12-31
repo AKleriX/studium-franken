@@ -1,7 +1,7 @@
 'use strict';
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
 const {urls,chapters,events,letters,words,facts}=guide;
-const version='0fd49795';
+const version='03cf9c25';
 // Heavy parts live in their own files and arrive when they are needed, four of them with their own style sheet.
 const loading={},arrived=new Set();
 const fetchPart=(tag,key,file)=>loading[file]??=new Promise((done,fail)=>{
@@ -729,6 +729,17 @@ function mark(i,on){
 
 // ---------- The plan ----------
 const wide=()=>window.matchMedia('(min-width:46.01rem)').matches;
+// Telegram on the iPhone shows a page in a sheet that goes after the finger: down to put it away, to the right to close it.
+// Its own script sends this message when the thing under the finger moves, and the sheet lets go. At the ring, the photos
+// and the slider something else moves, so the page says it itself: at the first touch and, to be sure, now and then after it.
+if(window.TelegramWebviewProxy){
+  let told=0;
+  ['touchstart','touchmove'].forEach(name=>document.addEventListener(name,e=>{
+    if(!e.target.closest?.('.ring-grip,.photo-next,[type=range]')||name==='touchmove'&&e.timeStamp-told<80)return;
+    told=e.timeStamp;
+    try{TelegramWebviewProxy.postEvent('cancellingTouch','{}')}catch{}
+  },{passive:true}));
+}
 function selector(){
   const option=p=>`<option value="${p.id}" ${p.id===state.id?'selected':''}>${p.name}${countFor(p.id)>0?' · '+countFor(p.id)+'/8':''}</option>`;
   const opts=Object.keys(routeGroups).map(k=>`<optgroup label="${routeGroups[k]}">${programs.filter(p=>p.group===k).map(option).join('')}</optgroup>`).join('');
@@ -773,7 +784,7 @@ function setupJourney(){
   main.innerHTML=`<div id="route-line"></div><p id="term-note" class="plain-note" hidden></p>
     <div id="finale" hidden></div>
     <div class="trip">
-      <div class="strip" aria-hidden="true"></div>
+      <div class="strip" role="group" aria-label="Перейти к шагу"></div>
       <article class="focus-step" aria-labelledby="step-title" id="focus-step"></article>
       <aside class="album" aria-label="Мои марки">
         <div class="album-head"><h3>Мои марки</h3><strong id="score"></strong></div>
@@ -890,7 +901,8 @@ const divided=name=>name.replace(/(\S)(?=burg|steg|nalzug|zug|nottenkirche|tenki
 function drawJourney(won=null,move=false,typing=false){
   const p=profile(state.id),n=countFor(state.id),finished=cursor===-1,date=i=>shortDate(state.when[token(i)]);
   $('#route-picker').innerHTML=selector();
-  $('#route-line').innerHTML=`<p>${factLine(p)} <button data-open="routes">Все условия</button>${cursor!==2&&!finished?` <button data-step="2">К шагу 3</button>`:''}</p>`;
+  // At step 3 its button keeps its place, otherwise the row of stamps would move under the finger.
+  $('#route-line').innerHTML=`<p>${factLine(p)} <button data-open="routes">Все условия</button>${finished?'':` <button data-step="2"${cursor===2?' style="visibility:hidden"':''}>К шагу 3</button>`}</p>`;
   $('#plan-call').textContent=n===8?'Мой план':state.done.size?'Продолжить план':'Начать план';
   drawTerm();
   const trip=$('.trip'),finale=$('#finale'),focus=$('#focus-step');
@@ -914,10 +926,12 @@ function drawJourney(won=null,move=false,typing=false){
   $('#score').textContent=n+' из 8';
   $('.meter').setAttribute('aria-valuenow',n);
   $('.meter>div').style.transform='scaleX('+n/8+')';
-  $('.strip').innerHTML=tasks.map((t,i)=>`<i class="${isDone(i)?'on':''}${i===cursor?' here':''}">${stampSvg(placeFor(p.city,i),i,{done:isDone(i)})}</i>`).join('');
+  // The row above the step on a phone and the album lead to the same eight steps.
+  const link=(t,i)=>`data-step="${i}" aria-label="Шаг ${i+1}. ${t.label}. Марка «${placeFor(p.city,i).name}» ${isDone(i)?'получена'+(date(i)?' '+dateText(state.when[token(i)]):''):'ещё не получена'}" title="${t.label}" ${i===cursor?'aria-current="step"':''}`;
+  $('.strip').innerHTML=tasks.map((t,i)=>`<button ${link(t,i)}>${stampSvg(placeFor(p.city,i),i,{done:isDone(i)})}</button>`).join('');
   $('#stamps').innerHTML=tasks.map((t,i)=>{
-    const done=isDone(i),spot=placeFor(p.city,i),tip=`Шаг ${i+1}. ${t.label}. Марка «${spot.name}» ${done?'получена'+(date(i)?' '+dateText(state.when[token(i)]):''):'ещё не получена'}`;
-    return `<button class="stamp ${done?'earned':''}" data-step="${i}" style="--spin:${[-4,3,-3,4,3,-3,4,-4][i]}deg" aria-label="${tip}" title="${t.label}" ${i===cursor?'aria-current="step"':''}>${stampSvg(spot,i,{done,date:done?date(i):''})}<span lang="de">${done?divided(spot.name):''}</span></button>`;
+    const done=isDone(i),spot=placeFor(p.city,i);
+    return `<button class="stamp ${done?'earned':''}" ${link(t,i)} style="--spin:${[-4,3,-3,4,3,-3,4,-4][i]}deg">${stampSvg(spot,i,{done,date:done?date(i):''})}<span lang="de">${done?divided(spot.name):''}</span></button>`;
   }).join('')+(state.no[state.id]?`<div class="refused" title="Отказ">${stampSvg(placeFor(p.city,7),7,{done:false})}<span>Отказ${state.no[state.id].date?' '+shortDate(state.no[state.id].date):''}</span></div>`:'');
   const others=programs.filter(q=>q.id!==state.id&&(ownCount(q.id)||state.no[q.id]||state.end[q.id]));
   $('#shelf').innerHTML=others.length?`<h3>Другие маршруты с отметками</h3><div>${others.map(q=>`<button data-route="${q.id}"><span class="mini" aria-hidden="true">${[0,1,2,3,4,5,6,7].map(i=>`<i class="${isDone(i,q.id)?'on':''}" style="--c:${INKS[i]}"></i>`).join('')}</span><b>${q.name}</b><small>${countFor(q.id)} из 8${state.no[q.id]?', отказ':''}</small></button>`).join('')}</div>`:'';
@@ -950,7 +964,7 @@ function celebrate(i){
   say(text+(countFor(state.id)===8?'. Все восемь марок собраны.':''));
   // On a phone the strip above the step shows the new stamp, a notice would only cover the button.
   if(wide())notice(text);
-  const ticket=cursor===-1?null:wide()?$('#stamps [data-step="'+i+'"]'):$$('.strip i')[i];
+  const ticket=cursor===-1?null:$((wide()?'#stamps':'.strip')+' [data-step="'+i+'"]');
   if(!ticket||reduce())return;
   tween(ticket.querySelector('svg'),[
      {transform:'scale(1.68) rotate(-17deg)',opacity:0},{transform:'scale(.89) rotate(3deg)',opacity:1,offset:.49},{transform:'scale(1.08)',offset:.72},{transform:'scale(1)'}],590,{easing:'ease-out'});

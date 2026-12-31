@@ -174,12 +174,16 @@ void main(){
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0); gl.bindAttribLocation(pr, 0, 'p'); gl.vertexAttribPointer(gl.getAttribLocation(pr, 'p'), 2, gl.FLOAT, false, 0, 0);
   const loc = {}, U = k => loc[k] ??= gl.getUniformLocation(pr, k);
-  [photo, maskImg].forEach((im, i) => {
+  // One picture after the other, with a moment for the page in between.
+  for (const [i, im] of [photo, maskImg].entries()) {
+    await new Promise(ok => setTimeout(ok, 20));
     gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
     gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im);
     for (const [k, x] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, x);
-  });
+  }
+  await new Promise(ok => setTimeout(ok, 20));
+  if (gl.isContextLost()) return null;
   gl.uniform1i(U('ph'), 0); gl.uniform1i(U('mk'), 1);
 
   const hex = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16) / 255);

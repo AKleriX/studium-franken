@@ -784,6 +784,8 @@ function dial(box,name,draw){
   }
   const turn=(by,long)=>{own=true;goal+=by;if(long)glide(goal,long);else{brake();hours=goal;stir();soon()}};
   const angle=e=>{const r=grip.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;return Math.hypot(x,y)<r.width*.09?null:Math.atan2(y,x)/rad};
+  // The finger belongs to the ring. Browsers inside other apps, Telegram on Android for one, move the page's window otherwise.
+  grip.addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
   grip.addEventListener('pointerdown',e=>{
     if(e.button||held)return;
     brake();stir();goal=hours;held={id:e.pointerId,last:angle(e),speed:0,time:e.timeStamp};

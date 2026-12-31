@@ -306,8 +306,12 @@ async function bringUp(city){
   return true;
 }
 const idle=()=>new Promise(go=>('requestIdleCallback' in window?requestIdleCallback:f=>setTimeout(f,300))(go,{timeout:2500}));
+// A new WebGL picture holds up everything that moves for a moment, so the first one comes after the opening.
+// The pile goes on floating, that is too slow to show it.
+const opened=()=>Promise.race([new Promise(go=>setTimeout(go,document.getAnimations?5000:3200)),
+  ...(document.getAnimations?[Promise.all(document.getAnimations().filter(a=>a.animationName!=='float-in').map(a=>a.finished.catch(()=>{})))]:[])]);
 async function wakeAll(){
-  await idle();
+  await opened();await idle();
   let calm=false;try{calm=localStorage.getItem(stillKey)==='1'}catch{}
   setAll({...berlin(),lit:countFor(state.id),still:calm});
   if(!await wake(cityOf(which))){tray.classList.add('flat');return}
@@ -398,5 +402,7 @@ start.addEventListener('focus',()=>launch());
 if(document.readyState==='complete')wakeAll();else addEventListener('load',wakeAll,{once:true});
 // The page for signing a photo exists only now, so its address is read again.
 if(location.hash==='#open-sign')openFromUrl();
+// Everything is in its place, the opening begins with the next free frame.
+requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.remove('waiting')));
 return {show,hold,turn,memo,get photo(){return photo()}};
 })();

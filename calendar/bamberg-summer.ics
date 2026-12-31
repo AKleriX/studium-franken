@@ -1,0 +1,45 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Gid po uchebe//2027//RU
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:bamberg-summer-2027@gid-po-uchebe
+DTSTAMP:20261231T203340Z
+DTSTART;VALUE=DATE:20270115
+DTEND;VALUE=DATE:20270116
+TRANSP:TRANSPARENT
+SUMMARY:Срок · Подача в Бамберг на летний сем
+ естр 2027
+DESCRIPTION:До этого дня Бамберг принимает зая
+ вки на бакалавриат и на подготовительны
+ й курс немецкого с началом летом 2027. Вуз 
+ советует отправлять их с 11 января: раньш
+ е заявки не обрабатывают. Сертификат нуж
+ ен уже при подаче: B2 для бакалавриата\, B1 
+ для курса. До отправки выясни в миграцио
+ нном ведомстве\, разрешён ли переход. Пос
+ ле допуска зачисление идёт по почте с 25 я
+ нваря до 25 марта 2027 года.\n\nИнструкция ву
+ за: https://www.uni-bamberg.de/studium/interesse-internationale/ohne-aus
+ tauschprogramm-bachelor/wie-bewerbe-ich-mich/\nЯзык и допуск: h
+ ttps://www.uni-bamberg.de/studium/interesse-internationale/ohne-austauschp
+ rogramm-bachelor/vor-der-bewerbung/\nЗачисление: https://www.uni
+ -bamberg.de/studium/interesse-internationale/ohne-austauschprogramm-bachel
+ or/nach-der-bewerbung/
+LOCATION:SIMBA
+URL:https://www.uni-bamberg.de/studium/interesse-internationale/ohne-austau
+ schprogramm-bachelor/wie-bewerbe-ich-mich/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Срок · Подача в Бамберг на летний с
+ еместр 2027
+TRIGGER:-P13DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Срок · Подача в Бамберг на летний с
+ еместр 2027
+TRIGGER:-P2DT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

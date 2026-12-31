@@ -1,0 +1,48 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Gid po uchebe//2027//RU
+CALSCALE:GREGORIAN
+BEGIN:VTIMEZONE
+TZID:Europe/Berlin
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:bamberg-2027@gid-po-uchebe
+DTSTAMP:20261231T203340Z
+DTSTART;TZID=Europe/Berlin:20270320T100000
+DTEND;TZID=Europe/Berlin:20270320T160000
+SUMMARY:День открытых дверей в Бамберге
+DESCRIPTION:Markusstraße 8a\, с 10:00 до 16:00. На общую про
+ грамму можно без записи. В 12:30 расскажут 
+ о Kommunikationswissenschaft (аудитория MG1/01.04)\, в 14:00 о
+  гуманитарных программах (M3N/02.32\, корпус M
+ arkusplatz 3). Стенды программ открыты с 12:30 до 
+ 15:00. Перед поездкой сверь программу дня. 
+ Заодно проверь дорогу: на прямом региона
+ льном поезде между вокзалами 41 минута.\n\n
+ Программа: https://www.uni-bamberg.de/studieninfotage/programm-de
+ s-studieninfotags/\nПоезда DB: https://www.bahn.de/reisen/view/verbi
+ ndung/nuernberg/bamberg.shtml
+LOCATION:Markusstraße 8a\, 96047 Bamberg
+URL:https://www.uni-bamberg.de/studieninfotage/programm-des-studieninfotags
+ /
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:День открытых дверей в Бамберге
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,38 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Gid po uchebe//2027//RU
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:mse-summer-2027@gid-po-uchebe
+DTSTAMP:20261231T203340Z
+DTSTART;VALUE=DATE:20270115
+DTEND;VALUE=DATE:20270116
+TRANSP:TRANSPARENT
+SUMMARY:Срок · Materials Science and Engineering в FAU\, летний
+  набор
+DESCRIPTION:Последний день подачи на летний се
+ местр 2027 для магистратуры через campo\, дат
+ у сверь там же. Для граждан стран вне ЕС п
+ рограмма стоит 2 000 € за семестр без льго
+ т. Уточни\, разрешат ли подать заявку пов
+ торно.\n\nСрок и порядок: https://materials.study.fau.eu/
+ studying-materials-science/admission/admission/\nТарифы: https://www
+ .fau.de/studium/international-studierende/bewerbung-und-einschreibung-fuer
+ -internationale/studiengebuehren-fuer-studierende-aus-nicht-eu-staaten/
+LOCATION:campo
+URL:https://materials.study.fau.eu/studying-materials-science/admission/adm
+ ission/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Срок · Materials Science and Engineering в FAU\, летн
+ ий набор
+TRIGGER:-P13DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Срок · Materials Science and Engineering в FAU\, летн
+ ий набор
+TRIGGER:-P2DT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

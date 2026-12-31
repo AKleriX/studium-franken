@@ -1,0 +1,46 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Gid po uchebe//2027//RU
+CALSCALE:GREGORIAN
+BEGIN:VTIMEZONE
+TZID:Europe/Berlin
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:telc-ggsd-2027@gid-po-uchebe
+DTSTAMP:20261231T203340Z
+DTSTART;TZID=Europe/Berlin:20270227T090000
+DTEND;TZID=Europe/Berlin:20270227T163000
+SUMMARY:telc Deutsch B2 в GGSD
+DESCRIPTION:Zollhausstraße 95\, Нюрнберг\, 210 €\, пример
+ но с 9:00 до 16:30. На странице рядом указан э
+ кзамен Pflege\, поэтому до оплаты проверь на
+ звание Deutsch B2. В этот же день идёт пробный
+  урок NFS. Если сдаёшь\, приоритет у экзаме
+ на.\n\nДаты и запись GGSD: https://ggsd.de/bildungsangebot/fo
+ rt-weiterbildung/sprachpruefung-telc-deutsch-b2\nПробный тест: 
+ https://www.telc.net/sprachpruefungen/zertifikatspruefung/deutsch/telc-deu
+ tsch-b2/
+LOCATION:GGSD\, Zollhausstraße 95\, 90469 Nürnberg
+URL:https://ggsd.de/bildungsangebot/fort-weiterbildung/sprachpruefung-telc-
+ deutsch-b2
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:telc Deutsch B2 в GGSD
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

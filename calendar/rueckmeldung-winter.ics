@@ -1,0 +1,35 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Gid po uchebe//2027//RU
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:rueckmeldung-winter-2027@gid-po-uchebe
+DTSTAMP:20261231T203340Z
+DTSTART;VALUE=DATE:20270701
+DTEND;VALUE=DATE:20270709
+TRANSP:TRANSPARENT
+SUMMARY:Срок · Rückmeldung на зимний семестр 2027/28 (
+ дата ориентировочная)
+DESCRIPTION:Дата ориентировочная: начало июля.
+  Точный день уточни.\n\nВзнос за зимний се
+ местр платят\, если ты и зимой остаёшься 
+ в FAU: продолжаешь магистратуру или меняе
+ шь программу внутри вуза. По данным поис
+ ка\, в 2026 году срок шёл с 1 по 8 июля. Дату 202
+ 7 года возьми из письма FAU. Fachwechselantrag вуз п
+ ринимает после оплаты и до начала лекций
+ .\n\nСтраница FAU: https://www.fau.de/studium/studienorganisation/
+ studierendenangelegenheiten/rueckmeldung-und-semesterbeitrag/\nПерех
+ од внутри FAU: https://www.fau.de/studium/bewerbung-und-zulassung/
+ fach-und-hochschulwechsel/wechsel-des-studiengangs-innerhalb-der-fau/
+LOCATION:FAU
+URL:https://www.fau.de/studium/studienorganisation/studierendenangelegenhei
+ ten/rueckmeldung-und-semesterbeitrag/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Срок · Rückmeldung на зимний семестр 2027/
+ 28 (дата ориентировочная)
+TRIGGER:-P6DT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

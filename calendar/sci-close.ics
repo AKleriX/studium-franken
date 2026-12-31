@@ -1,0 +1,33 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Gid po uchebe//2027//RU
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:sci-close-2027@gid-po-uchebe
+DTSTAMP:20261231T203340Z
+DTSTART;VALUE=DATE:20270531
+DTEND;VALUE=DATE:20270601
+TRANSP:TRANSPARENT
+SUMMARY:Срок · Подача в Ансбах\, срок по полож
+ ению вуза (дата ориентировочная)
+DESCRIPTION:Дата ориентировочная: 31 мая. Точны
+ й день уточни.\n\nПо положению о программе
+  приём идёт с 1 по 31 мая. В 2025 году его прод
+ лили до 15 июня\, в 2026 году до 15 сентября\, п
+ оэтому дату 2027 года проверь на сайте вуз
+ а. К заявке нужны VPD\, IELTS 7.0 или TOEFL 100\, моти
+ вационное письмо и три примера работ.\n\nП
+ рограмма и сроки: https://www.hs-ansbach.de/master/science-c
+ ommunication\nПоложение о программе\, § 6: https://www
+ .hs-ansbach.de/fileadmin/Redaktion/Amtliches/Pruefungsordnungen/SPO_SCO_20
+ 262_gesamt_z.U.pdf#page=3
+LOCATION:PRIMUSS
+URL:https://www.hs-ansbach.de/master/science-communication
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Срок · Подача в Ансбах\, срок по пол
+ ожению вуза (дата ориентировочная)
+TRIGGER:-P6DT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

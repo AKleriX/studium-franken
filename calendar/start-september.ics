@@ -1,0 +1,33 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Gid po uchebe//2027//RU
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:start-september-2027@gid-po-uchebe
+DTSTAMP:20261231T203340Z
+DTSTART;VALUE=DATE:20270901
+DTEND;VALUE=DATE:20270902
+TRANSP:TRANSPARENT
+SUMMARY:Старт в аптеке клиники\, в издательст
+ ве VNP и в патентном бюро
+DESCRIPTION:Во всех трёх местах обучение начин
+ ается раньше\, чем заканчивается летний 
+ семестр FAU. Согласуй дату перехода с FAU и 
+ миграционным ведомством заранее.\n\nАпте
+ ка: https://karriere.klinikum-nuernberg.de/jobs/21938/ausbildung-pharmaz
+ eutisch-kaufmannischer-angestellter-pka-ab-september-2027-mwd-klinikum-nur
+ nberg/\nVNP: https://www.arbeitsagentur.de/jobsuche/jobdetail/10000-120871
+ 6534-S\nПатентное бюро: https://www.arbeitsagentur.de/jobsuch
+ e/jobdetail/10000-1206915462-S
+LOCATION:Nürnberg
+URL:https://karriere.klinikum-nuernberg.de/jobs/21938/ausbildung-pharmazeut
+ isch-kaufmannischer-angestellter-pka-ab-september-2027-mwd-klinikum-nurnbe
+ rg/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Старт в аптеке клиники\, в издатель
+ стве VNP и в патентном бюро
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

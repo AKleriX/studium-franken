@@ -1,0 +1,130 @@
+/* The end of a route: a picture postcard on the pink paper of the album, everything about it beside it. */
+#finale{scroll-margin-top:1rem}
+.keep{display:grid;grid-template-columns:60fr 40fr;grid-template-rows:auto 1fr auto auto;position:relative;border:1px solid #40273128;border-radius:1.88rem;background:linear-gradient(115deg,#fff1f6,#ffe7ee)}
+.keep>*{min-width:0;padding-inline:var(--gap)}
+.keep::before{content:"";grid-area:1/1/5/2;border-radius:1.82rem 0 0 1.82rem;border-right:2px dashed #ca879e;background:radial-gradient(#9b3e631c .8px,transparent 1px) 0 0/7px 7px #ffc8dd}
+/* The two half circles where the ticket is torn */
+.keep-desk::before,.keep-desk::after{content:"";position:absolute;z-index:1;left:calc(60% - .87rem);width:1.74rem;height:.91rem;border:1px solid #40273130;background:var(--paper)}
+.keep-desk::before{top:-1px;border-top:0;border-radius:0 0 2rem 2rem}
+.keep-desk::after{bottom:-1px;border-bottom:0;border-radius:2rem 2rem 0 0}
+.keep-desk{grid-area:1/1/4/2;display:grid;grid-template-columns:1fr auto;align-items:center;align-content:start;gap:.9rem 1rem;padding-block:var(--gap) 1.2rem}
+.keep-note{grid-area:4/1;padding-bottom:var(--gap)}
+.keep-head,.keep-end{grid-column:2}
+.keep-save{grid-area:3/2/5/3;align-self:end}
+.keep-head{padding-top:var(--gap)}
+.keep h3{font-size:clamp(1.7rem,2.9vw,2.75rem);line-height:1.08;letter-spacing:-.038em;text-wrap:balance;outline:none}
+.keep-head p{margin-top:1rem;color:var(--text);font-size:clamp(1rem,1.18vw,1.09rem);line-height:1.55;letter-spacing:-.014em;text-wrap:pretty}
+/* The card. Everything on it follows its width: 1480 x 1050 units are 148 x 105 mm. In a low window it stays whole. */
+.keep-stage{grid-column:1/-1;width:100%;max-width:max(17rem,calc(141vh - 12rem));margin-inline:auto;perspective:80rem;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+.keep-tilt,.keep-card{transform-style:preserve-3d}
+.keep-tilt{transform:rotateX(calc(var(--y,0)*-6deg)) rotateY(calc(var(--x,0)*8deg)) rotate(-1deg);transition:transform .3s ease-out}
+.keep-card{position:relative;transition:transform .82s cubic-bezier(.45,.05,.2,1)}
+.keep-card::before{content:"";display:block;padding-top:70.946%}
+.keep-card.over{transform:rotateY(180deg)}
+.keep-side{position:absolute;inset:0;overflow:hidden;border-radius:.45rem;background:#fffdf6;-webkit-backface-visibility:hidden;backface-visibility:hidden;box-shadow:0 1px 2px #52163233,0 1rem 1.9rem -.7rem #50253766,0 2.2rem 3.6rem -1.6rem #3a152e59}
+.keep-back{transform:rotateY(180deg)}
+.keep-side svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.keep-view{position:absolute;inset:5.333% 3.784%;overflow:hidden}
+.keep-view>img{position:absolute;left:-2.05%;top:-2.03%;width:104.1%;max-width:none;height:104.06%;transform:translate(calc(var(--x,0)*var(--z)*-1%),calc(var(--y,0)*var(--z)*-1%));transition:transform .3s ease-out}
+#keep-turn{grid-area:2/2}
+.keep figcaption{grid-area:2/1;font-size:.95rem;line-height:1.42;letter-spacing:-.012em;color:#672442;text-wrap:pretty}
+/* The parade lies on the picture. Stamps and houses are invisible until it is their turn. */
+.keep-parade,.keep-parade>img{position:absolute;inset:0;width:100%;height:100%}
+.keep-side .keep-house{inset:auto;height:auto;opacity:0}
+.keep-figure{position:absolute;left:0;top:0;width:25%;transform-origin:0 0;opacity:0;will-change:transform}
+.keep-side .keep-figure svg{position:static;height:auto}
+/* The reader's words, the answer, the ways to keep the card */
+.keep-note{display:grid;grid-template-columns:1fr auto;gap:.45rem 1rem;align-items:baseline}
+.keep-note label,.keep legend{padding:0;font-weight:700;letter-spacing:-.022em;font-size:1.12rem;line-height:1.3}
+.keep-note span,.keep-note p,.keep-save p{font-size:.92rem;line-height:1.45;letter-spacing:-.01em;color:#672442}
+.keep-note textarea,.keep-note p{grid-column:1/-1}
+/* It grows with the words where the browser can do that, elsewhere it scrolls. */
+.keep-note textarea{width:100%;min-height:6rem;max-height:15rem;field-sizing:content;padding:.7rem .9rem;border:1px solid #928692;border-radius:.7rem;background:#fff;font-size:1rem;line-height:1.5;resize:vertical}
+.keep-end{align-self:center;padding-top:1.9rem}
+.keep-chips{display:flex;flex-wrap:wrap;gap:.13rem;margin-top:.75rem;padding:.25rem;border-radius:1.7rem;background:#fff}
+.keep-chips button{flex:1 1 auto;min-height:2.75rem;padding:.6rem .5rem;border-radius:3rem;font-size:.97rem;line-height:1.3;letter-spacing:-.02em;text-align:center;transition:background .27s,color .27s}
+.keep-chips [aria-pressed=true]{background:var(--ink);color:#fff}
+/* Two lines high, so that the answers do not move away when one of them is chosen */
+#keep-after{min-height:3em;margin-top:.8rem;color:var(--text);line-height:1.5;letter-spacing:-.012em;text-wrap:pretty}
+.keep-save,.keep-way{display:flex;flex-wrap:wrap;gap:.7rem}
+.keep-save{padding-block:1.9rem var(--gap)}
+.keep-save .primary{flex:1 1 100%;min-height:3.3rem;padding:.89rem 1.3rem;gap:.64rem}
+.keep-save .primary .icon{width:1.25rem;height:1.25rem}
+.keep-save .plain{flex:1 1 auto;padding-inline:.8rem}
+.keep-save p{flex:1 1 100%;text-wrap:pretty}
+.keep-way{flex:1 1 100%;margin-top:.45rem;padding-top:1.15rem;border-top:1px solid #40273128}
+@media(hover:hover){
+ .keep-chips button:hover:not([aria-pressed=true]){background:#ffcade85}
+ /* A band of light follows the mouse, as on the prints of the cover. */
+ .keep-side::after{--gleam:calc(50% + var(--x,0)*70%);content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(112deg,transparent 10%,#fff0 calc(var(--gleam) - 15%),#ffffff33 var(--gleam),#fff0 calc(var(--gleam) + 12%),transparent 90%);opacity:0;transition:opacity .42s}
+ .keep-stage:hover .keep-side::after{opacity:1}
+}
+/* A small laptop, half a wide screen: the column beside the card needs more of the width. */
+@media(max-width:68rem){
+ .keep{grid-template-columns:56fr 44fr}
+ .keep-desk::before,.keep-desk::after{left:calc(56% - .87rem)}
+}
+@media(max-width:57rem){
+ .keep{display:flex;flex-direction:column}
+ .keep::before{content:none}
+ .keep-desk{position:relative;order:-1;border-bottom:2px dashed #ca879e;border-radius:1.82rem 1.82rem 0 0;background:radial-gradient(#9b3e631c .8px,transparent 1px) 0 0/7px 7px #ffc8dd}
+ .keep-desk::before,.keep-desk::after{top:auto;bottom:-.75rem;width:.81rem;height:1.48rem;border:1px solid #40273130}
+ .keep-desk::before{left:-1px;border-left:0;border-radius:0 2rem 2rem 0}
+ .keep-desk::after{left:auto;right:-1px;border-right:0;border-radius:2rem 0 0 2rem}
+ .keep-note{padding-block:1.5rem 0}
+ .keep-end,.keep-save{align-self:auto}
+ /* Large enough for a finger, without moving the lines apart */
+ #keep-after .link{padding-block:.65rem;margin-block:-.65rem}
+}
+@media(max-width:46rem){
+ .keep{border-radius:1.42rem}
+ .keep>*{padding-inline:1.5rem}
+ .keep-desk{border-radius:1.36rem 1.36rem 0 0;padding:.9rem .9rem 1.2rem}
+ /* The card is close to the edge of the pink paper: its shadow must end before it. */
+ .keep-side{box-shadow:0 1px 2px #52163233,0 .8rem 1.2rem -.7rem #50253773,0 1.7rem 2rem -1.4rem #3a152e66}
+}
+@media(max-width:35rem){
+ .keep>*{padding-inline:1.18rem}
+ .keep-desk{padding-inline:.7rem}
+ #keep-turn{grid-area:2/1/3/3}
+ .keep figcaption{grid-area:3/1/4/3}
+}
+/* The three answers in one row and two buttons in one row, down to 360 px */
+@media(max-width:25.85rem){
+ .keep-chips button{padding-inline:.3rem;font-size:.93rem}
+ .keep-save .plain{padding-inline:.4rem;gap:.4rem}
+}
+/* A phone with very large letters */
+@media(max-width:18rem){
+ .keep{overflow-wrap:anywhere}
+ .keep>*{padding-inline:.5rem}
+ .keep h3{font-size:1.38rem}
+ .keep-head p{font-size:.94rem}
+ .keep-note{grid-template-columns:1fr}
+ .keep :is(.primary,.plain){padding-inline:.3rem;gap:.3rem;font-size:.84rem}
+}
+/* High contrast mode: the card keeps its paper, the chosen answer stays marked. */
+@media(forced-colors:active){
+ .keep-side,.keep-chips [aria-pressed=true]{forced-color-adjust:none}
+ .keep-chips [aria-pressed=true]{background:Highlight;color:HighlightText}
+}
+#keep-print{display:none}
+@media print{
+ /* The card on paper: two pages of A6. #keep-print exists only while it is printed. */
+ .keep-printing body>*{display:none!important}
+ .keep-printing body>#keep-print{display:block!important}
+ .keep-printing,.keep-printing body{background:#fff}
+ #keep-print>div{position:relative;width:148mm;height:105mm;overflow:hidden;break-after:page}
+ #keep-print>div:last-child{break-after:auto}
+ #keep-print :is(img,svg){position:absolute;inset:0;width:100%;height:100%;max-width:none}
+ /* The plan on paper: the front of the card and the answer. Chrome prints a hidden back through the front. */
+ .keep :is(.plain,.keep-note,.keep-save,.keep-back,.keep-chips button),#keep-after,.keep-unanswered .keep-end{display:none}
+ .keep-tilt,.keep-card.over{transform:none;transition:none}
+ .keep-side{box-shadow:0 0 0 1px #40273140}
+ .keep-desk{display:block}
+ .keep-desk::before,.keep-desk::after{content:none}
+ .keep-stage{max-width:22rem;margin:0 0 1rem}
+ .keep-chips{margin:0;padding:0;background:none}
+ .keep .keep-chips [aria-pressed=true]{display:block;padding:0;background:none;color:inherit;text-align:left}
+ .keep-head,.keep-end{padding-bottom:var(--gap);break-inside:avoid}
+}

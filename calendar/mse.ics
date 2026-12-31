@@ -1,0 +1,35 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Gid po uchebe//2027//RU
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:mse-2027@gid-po-uchebe
+DTSTAMP:20261231T203340Z
+DTSTART;VALUE=DATE:20270531
+DTEND;VALUE=DATE:20270601
+TRANSP:TRANSPARENT
+SUMMARY:Срок · Materials Science and Engineering в FAU
+DESCRIPTION:Последний день подачи заявок в эту
+  магистратуру на зимний семестр. Для гра
+ ждан стран вне ЕС программа стоит 2 000 € з
+ а семестр без льгот. Уточни\, разрешат ли 
+ подать заявку повторно.\n\nСрок и порядок:
+  https://materials.study.fau.eu/studying-materials-science/admission/admis
+ sion/\nТарифы: https://www.fau.de/studium/international-studierende/
+ bewerbung-und-einschreibung-fuer-internationale/studiengebuehren-fuer-stud
+ ierende-aus-nicht-eu-staaten/
+LOCATION:FAU
+URL:https://materials.study.fau.eu/studying-materials-science/admission/adm
+ ission/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Срок · Materials Science and Engineering в FAU
+TRIGGER:-P13DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Срок · Materials Science and Engineering в FAU
+TRIGGER:-P2DT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

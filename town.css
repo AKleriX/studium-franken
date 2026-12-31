@@ -1,0 +1,118 @@
+/* The paper town */
+#town:not(:empty){margin-top:2.6rem}
+.town-head{max-width:44rem}
+.town-head h3{font:700 italic clamp(min(1.9rem,9.4vw),2.65vw,2.65rem)/1.15 var(--serif);letter-spacing:-.023em}
+.town-head p{margin-top:.5rem;color:var(--text)}
+.town-board{position:relative;margin-top:1.1rem}
+.town-stage{position:relative}
+.town-scene{position:absolute;inset:0;pointer-events:none;perspective:inherit;perspective-origin:inherit}
+.town-map,.town-stand,.town-shades{position:absolute;max-width:none}
+.town-stand{inset:0;z-index:0;perspective:inherit;perspective-origin:inherit}
+.turning .town-map,.turning .town-stand{will-change:opacity}
+.turning .town-shades{will-change:transform}
+/* The page behind the sheet, with the same folds */
+.town-sky{position:absolute;padding:6px 6px 0;background:#fffdf8;box-shadow:0 0 0 .5px #cdb2b4,0 .5rem 1.1rem #50253740}
+.town-heaven{position:relative;height:100%;overflow:hidden;border:1.5px solid #7c2347;border-bottom:0}
+.town-heaven::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#ffffff38,#fff0 9%,#5b244000 15%,#5b24401c 25%,#ffffff52 25.2%,#fff0 36%,#5b244000 40%,#5b244018 50%,#ffffff52 50.2%,#fff0 60%,#5b244000 65%,#5b24401c 75%,#ffffff52 75.2%,#fff0 86%,#5b244018)}
+.town-tall .town-heaven::after{background:linear-gradient(90deg,#ffffff38,#fff0 20%,#5b244000 30%,#5b24401c 50%,#ffffff52 50.4%,#fff0 70%,#5b244018)}
+.town-folds{transition:opacity .4s}.town-name{transition:fill .4s,stroke .4s}.town-flat{transition:stroke .4s,fill-opacity .4s}
+.town-dark .town-folds{opacity:.42}
+.town-stars{position:absolute;inset:0;background-size:auto 100%}
+.town-heaven>svg{position:absolute;left:0;top:0;max-width:none}
+.town-heaven .ring-sun circle{fill:var(--disc)}
+.town-heaven .ring-sun path{stroke:var(--rays)}
+.town-heaven .ring-sun circle+path{fill:var(--rays);stroke:none}
+.town-heaven>.town-clouds,.town-heaven>.town-hills{width:100%;height:100%}
+.town-ground,.town-under{position:absolute;transform-origin:50% 100%;transform:rotateX(var(--tilt))}
+.town-under{background:#5025374d;filter:blur(1rem);translate:0 .55rem}
+.town-ground>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.town-folds,.town-lying{position:absolute;inset:0;overflow:hidden}
+.town-folds{background:linear-gradient(90deg,#ffffff4d,#fff0 9%,#5b244000 15%,#5b244018 25%,#ffffff5c 25.2%,#fff0 36%,#5b244000 40%,#5b244014 50%,#ffffff5c 50.2%,#fff0 60%,#5b244000 65%,#5b244018 75%,#ffffff5c 75.2%,#fff0 86%,#5b244014),linear-gradient(#5b244014,#5b244000 20%,#fff0 40%,#ffffff47 50%,#5b244018 50.3%,#5b244000 66%)}
+.town-tall .town-folds{background:linear-gradient(90deg,#ffffff4d,#fff0 20%,#5b244000 30%,#5b244018 50%,#ffffff5c 50.4%,#fff0 70%,#5b244014),linear-gradient(#5b244014,#5b244000 14%,#ffffff47 25%,#5b244018 25.2%,#5b244000 38%,#ffffff47 50%,#5b244018 50.2%,#5b244000 62%,#ffffff47 75%,#5b244018 75.2%,#5b244000 88%)}
+.town-shades{left:0;top:0;width:100%;height:100%}
+.town-flat{fill:#fffdf9;fill-opacity:.6;stroke:#a87787}
+.town-dark .town-flat{fill-opacity:.13;stroke:#c3c6f5}
+.town-flat.up{opacity:0}
+.town-cut,.town-pool{position:absolute;opacity:0}
+.town-cut img{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none}
+.town-cut .town-lit{opacity:0}
+.town-cut{transform-origin:50% 93.9%;transform:rotateX(var(--tilt))}
+.town-tree{transform-origin:50% 97%}
+.town-cut.up{transform:none;opacity:1}
+.town-pool{border-radius:50%;background:radial-gradient(closest-side,#ffd37fc7,#ffb44a61 45%,#ffb44a00)}
+.town-pool.on,.town-cut .town-lit.on{opacity:1}
+/* Everything the night needs is drawn once in a quiet moment, too faint to be seen. Otherwise the first lamp would stop the ring. */
+.warm .town-pool:not(.on),.warm .town-lit:not(.on){opacity:1;transform:scale(.01)}
+.warm .town-map[style*=hidden],.warm .town-stand[style*=hidden]{visibility:visible!important;opacity:.004!important}
+.town-name{font:700 italic 36px "Franken Title",Georgia,serif;fill:#7c2347;stroke:#fffdf8;stroke-width:.17em;stroke-opacity:.8;stroke-linejoin:round;paint-order:stroke;text-anchor:middle}
+[data-light=low] .town-name{stroke:#ffeccb}
+.town-name.town-stream{font-size:27px;fill:#0c365f;stroke:none}
+.town-dark .town-name{fill:#fff1d0;stroke:#201a45;stroke-width:.15em;stroke-opacity:1}
+.town-floor{position:absolute;inset:0;z-index:0}
+.town-plane,.town-plane-shade{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;stroke-linejoin:round;will-change:transform}
+.town-plane{z-index:1;stroke:var(--ink);pointer-events:none}
+.town-plane-shade{fill:#4a1d38;stroke:#4a1d38;stroke-width:4;filter:blur(1.5px)}
+.town-bird{position:absolute;z-index:1000;overflow:visible;filter:drop-shadow(0 3px 2px #6b3a4e52)}
+.town-wing{transform-origin:30px 23.5px}
+.town-places button{position:absolute;border-radius:.7rem;scroll-margin:5.5rem 0 1rem}
+.town-places button:focus-visible{outline-offset:0;box-shadow:0 0 0 6px #fffdf8}
+.town-mark{position:absolute;--big:min(1.5rem,9vw);display:grid;place-items:center;width:var(--big);height:var(--big);margin:calc(var(--big)/-2);border:1.5px solid var(--ink);border-radius:50%;background:#fffdf8;color:var(--ink);font:700 min(.8rem,4.8vw)/1 var(--body)}
+.done .town-mark{background:var(--link);color:#fff}
+.next .town-mark{box-shadow:0 0 0 4px var(--rose)}
+.town-label{position:absolute;z-index:2;display:grid;width:max-content;max-width:min(100%,19rem);padding:.5rem .95rem .6rem;border-radius:.2rem;background:#fffdf8;box-shadow:0 0 0 1px #27101a24,0 9px 18px -8px #5a233d80;pointer-events:none;rotate:-1.2deg;overflow-wrap:anywhere}
+.town-label b{font:700 1.55rem/1.05 var(--hand);color:var(--link)}
+.town-label span{font-size:.84rem;line-height:1.35;color:var(--text)}
+.town-tools{display:flex;flex-wrap:wrap;align-items:center;gap:.7rem 1rem;margin-top:1.5rem}
+#town-full{font:700 1.6rem/1.1 var(--hand);color:var(--link)}
+#town-all[aria-pressed=true]{color:#fff;background:var(--ink)}
+/* The golden ring: below the sheet, on wide screens in the free corner beside it */
+.ring-grip{border-radius:50%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;filter:drop-shadow(0 8px 6px #19151b4d)}
+.ring-grip.held{cursor:grabbing}
+.ring-grip:focus-visible{outline:3px solid #6d27c8;outline-offset:2px;box-shadow:0 0 0 2px #fffdf8,0 0 0 8px #fffdf8}
+.ring-grip svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.town-dial{display:flex;flex-wrap:wrap;gap:.8rem 1.5rem;align-items:center;margin-top:1.7rem}
+#town-grip{--big:min(10.5rem,46%);position:relative;flex:none;width:var(--big);padding-top:var(--big)}
+.town-clock,.town-word{text-anchor:middle;fill:var(--ink)}
+.town-clock{font:700 41px Inter,Arial,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+.town-word{font:700 29px Caveat,'Segoe Print',cursive;fill:var(--link)}
+.town-hours{flex:1 1 0;min-width:min-content;display:flex;flex-wrap:wrap;align-items:center;gap:.6rem .7rem}
+#town-now{padding:.6rem .3rem}
+.town-dial:not(.own) #town-now{visibility:hidden}
+@media(min-width:72rem){
+ .town-dial{position:absolute;right:0;top:.5rem;width:13%;display:block;margin:0}
+ #town-grip{--big:100%}
+ .town-hours{justify-content:center;gap:.35rem .8rem;margin-top:.9rem}
+ .town-hours .plain{width:2.85rem;padding:0}
+ .town-hours .plain span{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+ #town-now{margin-left:auto}
+}
+@media(max-width:43.75rem){.town-hours{flex-direction:column;align-items:flex-start}}
+@media(max-width:22.5rem){.town-hours .icon{display:none}}
+/* The music box: a strip of eight paper pieces in the colours of the stamps */
+.town-music{margin-top:2.2rem}
+.town-strip{position:relative;display:grid;grid-template-columns:repeat(8,minmax(0,1fr))}
+.town-bar{--line:#5c3f4d33;position:relative;height:7.2rem;border:dashed #b79aa8;border-width:1.5px 0 1.5px 1.5px}
+.town-bar>div{position:absolute;inset:1rem 0 2.1rem;background:linear-gradient(var(--line) 1px,#fff0 1px) 0 0/100% 16.667%;border-bottom:1px solid var(--line)}
+.town-bar i{--big:.7rem;position:absolute;width:var(--big);height:var(--big);margin:calc(var(--big)/-2);border:1.5px dashed #a98797;border-radius:50%}
+.town-bar small{position:absolute;left:.6rem;bottom:.35rem;line-height:1.2;font-weight:700;font-size:.8rem;color:var(--muted)}
+.town-bar.done{--line:#5c3f4d59;background:var(--tone);border:solid var(--ink);border-width:1.5px 0 1.5px 1.5px;box-shadow:0 .7rem .9rem -.7rem #5a233d80}
+.town-bar.done i{border:1.5px solid var(--ink);background:var(--paper);box-shadow:inset 0 2px 1px #5a233d40}
+.town-bar.done small{color:var(--ink)}
+.town-bar.now{box-shadow:inset 0 0 0 2px var(--ink)}
+@media(prefers-reduced-motion:reduce){.town-bar.now{box-shadow:inset 0 0 0 4px var(--ink)}}
+.town-strip>:nth-child(8){border-right-width:1.5px}
+.town-comb{position:absolute;z-index:1;inset:-.45rem 0;filter:drop-shadow(0 3px 3px #5a233d59)}
+.town-comb svg{position:absolute;right:100%;top:0;width:2.1rem;height:100%}
+.town-comb .town-crank{right:calc(100% - .15rem);top:-1.35rem;width:3rem;height:3rem}
+.town-song{display:flex;flex-wrap:wrap;align-items:center;gap:.7rem 1.4rem;margin-top:1.1rem}
+.town-song p{color:var(--text)}
+@media(max-width:57rem){.town-bar i{--big:.58rem}}
+@media(max-width:43.75rem){
+ .town-strip{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:.9rem}
+ .town-strip>:nth-child(4){border-right-width:1.5px}
+ .town-bar{height:6.2rem}
+ .town-bar>div{inset:.8rem 0 1.8rem}
+ .town-bar i{--big:min(.52rem,3vw);border-width:1.2px}
+ .town-comb svg{width:1.65rem}
+ .town-comb .town-crank{right:calc(100% - .45rem)}
+}

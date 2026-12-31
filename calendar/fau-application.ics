@@ -1,0 +1,40 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Gid po uchebe//2027//RU
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:fau-application-2027@gid-po-uchebe
+DTSTAMP:20261231T203340Z
+DTSTART;VALUE=DATE:20270715
+DTEND;VALUE=DATE:20270716
+TRANSP:TRANSPARENT
+SUMMARY:Срок · Международная заявка в FAU на з
+ имний семестр
+DESCRIPTION:По действующим правилам FAU принима
+ ет международные заявки на эти программ
+ ы с 15 апреля до 15 июля. Сверь дату 2027 года 
+ на сайте FAU и письменно уточни\, нужна ли 
+ тебе заявка или хватит Fachwechselantrag.\n\nПодач
+ а в FAU: https://www.fau.de/studium/international-studierende/bewerbung-
+ und-einschreibung-fuer-internationale/bewerbung-fuer-internationale-fuer-g
+ rundstaendige-studiengaenge/\nПереход внутри FAU: https://www
+ .fau.de/studium/bewerbung-und-zulassung/fach-und-hochschulwechsel/wechsel-
+ des-studiengangs-innerhalb-der-fau/
+LOCATION:campo
+URL:https://www.fau.de/studium/international-studierende/bewerbung-und-eins
+ chreibung-fuer-internationale/bewerbung-fuer-internationale-fuer-grundstae
+ ndige-studiengaenge/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Срок · Международная заявка в FAU на
+  зимний семестр
+TRIGGER:-P13DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Срок · Международная заявка в FAU на
+  зимний семестр
+TRIGGER:-P2DT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

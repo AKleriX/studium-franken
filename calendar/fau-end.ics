@@ -1,0 +1,34 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Gid po uchebe//2027//RU
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:fau-end-2027@gid-po-uchebe
+DTSTAMP:20261231T203340Z
+DTSTART;VALUE=DATE:20270930
+DTEND;VALUE=DATE:20271001
+TRANSP:TRANSPARENT
+SUMMARY:Срок · Конец летнего семестра FAU
+DESCRIPTION:Уточни в Prüfungsamt свой срок сдачи эк
+ заменов и согласуй переход заранее. Если
+  учёба прекратится досрочно\, сообщи об э
+ том миграционному ведомству в течение д
+ вух недель с момента\, когда узнала.\n\nСем
+ естры FAU: https://www.fau.de/studium/bewerbung-und-zulassung/alle-fr
+ isten-und-termine/\n§ 82 абз. 6: https://www.gesetze-im-internet.de/au
+ fenthg_2004/__82.html
+LOCATION:FAU
+URL:https://www.fau.de/studium/bewerbung-und-zulassung/alle-fristen-und-ter
+ mine/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Срок · Конец летнего семестра FAU
+TRIGGER:-P13DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Срок · Конец летнего семестра FAU
+TRIGGER:-P2DT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

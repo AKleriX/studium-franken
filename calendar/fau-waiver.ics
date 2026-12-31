@@ -1,0 +1,41 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Gid po uchebe//2027//RU
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:fau-waiver-2027@gid-po-uchebe
+DTSTAMP:20261231T203340Z
+DTSTART;VALUE=DATE:20270115
+DTEND;VALUE=DATE:20270116
+TRANSP:TRANSPARENT
+SUMMARY:Срок · Освобождение от платы в FAU для 
+ начала учёбы летом 2027
+DESCRIPTION:Этот срок касается тех\, кто начина
+ ет учёбу летом 2027 года. Книговедение и ко
+ мпьютерная лингвистика начинаются зимо
+ й\, поэтому спроси FAU\, до какого дня подав
+ ать на зиму 2027/28. Заявление подают через c
+ ampo. Среди документов выписки со счетов з
+ а 18 месяцев и подтверждения доходов роди
+ телей за тот же срок.\n\nУсловия FAU: https://www.f
+ au.de/studium/international-studierende/bewerbung-und-einschreibung-fuer-i
+ nternationale/studiengebuehren-fuer-studierende-aus-nicht-eu-staaten/befre
+ iung-oder-erlass-von-studiengebuehren/
+LOCATION:campo
+URL:https://www.fau.de/studium/international-studierende/bewerbung-und-eins
+ chreibung-fuer-internationale/studiengebuehren-fuer-studierende-aus-nicht-
+ eu-staaten/befreiung-oder-erlass-von-studiengebuehren/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Срок · Освобождение от платы в FAU д
+ ля начала учёбы летом 2027
+TRIGGER:-P13DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Срок · Освобождение от платы в FAU д
+ ля начала учёбы летом 2027
+TRIGGER:-P2DT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

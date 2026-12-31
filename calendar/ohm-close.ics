@@ -1,0 +1,34 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Gid po uchebe//2027//RU
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:ohm-close-2027@gid-po-uchebe
+DTSTAMP:20261231T203340Z
+DTSTART;VALUE=DATE:20270915
+DTEND;VALUE=DATE:20270916
+TRANSP:TRANSPARENT
+SUMMARY:Срок · TH Nürnberg закрывает приём
+DESCRIPTION:Последний день\, когда можно подат
+ ь заявку на Unternehmenskommunikation & Journalismus. Прове
+ рка документов из России занимает время\
+ , отправь их раньше.\n\nПрограмма и даты: htt
+ ps://www.th-nuernberg.de/studiengang/unternehmenskommunikation-journalismu
+ s-ba\nДокументы из РФ: https://www.th-nuernberg.de/internatio
+ nales/international-academic-services/studieninteressierte/bewerbung/zeugn
+ isanerkennung/
+LOCATION:StudyOhm
+URL:https://www.th-nuernberg.de/studiengang/unternehmenskommunikation-journ
+ alismus-ba
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Срок · TH Nürnberg закрывает приём
+TRIGGER:-P13DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Срок · TH Nürnberg закрывает приём
+TRIGGER:-P2DT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

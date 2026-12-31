@@ -1,0 +1,36 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Gid po uchebe//2027//RU
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:bamberg-enrol-2027@gid-po-uchebe
+DTSTAMP:20261231T203340Z
+DTSTART;VALUE=DATE:20271001
+DTEND;VALUE=DATE:20271002
+TRANSP:TRANSPARENT
+SUMMARY:Срок · Зачисление в Бамберг
+DESCRIPTION:Последний день\, когда бумаги на за
+ числение могут прийти в вуз по почте. При
+ ём начинается 21 июня. Отправь их раньше: 
+ обработка занимает около трёх недель\, а 
+ лекции начинаются 18 октября.\n\nДокументы
+  для зачисления: https://www.uni-bamberg.de/studium/interesse
+ -internationale/ohne-austauschprogramm-bachelor/nach-der-bewerbung/\nДа
+ ты зимы 2027/28: https://www.uni-bamberg.de/fileadmin/studierendenka
+ nzlei/dateien/Daten_der_Semester/Fristen_und_Termine_WiSe_2027-2028_barrie
+ rearm_neu.pdf
+LOCATION:Studierendenkanzlei\, Kapuzinerstraße 25\, 96047 Bamberg
+URL:https://www.uni-bamberg.de/studium/interesse-internationale/ohne-austau
+ schprogramm-bachelor/nach-der-bewerbung/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Срок · Зачисление в Бамберг
+TRIGGER:-P13DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Срок · Зачисление в Бамберг
+TRIGGER:-P2DT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

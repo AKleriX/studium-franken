@@ -1,0 +1,48 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Gid po uchebe//2027//RU
+CALSCALE:GREGORIAN
+BEGIN:VTIMEZONE
+TZID:Europe/Berlin
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:logo-february-2027@gid-po-uchebe
+DTSTAMP:20261231T203340Z
+DTSTART;TZID=Europe/Berlin:20270216T180000
+DTEND;TZID=Europe/Berlin:20270216T190000
+SUMMARY:Информационный вечер в школе логопе
+ дии
+DESCRIPTION:IB Medizinische Akademie\, Rollnerstraße 111a\, Нюрнбер
+ г. Вторая возможность задать вопросы\, вс
+ треча проходит в школе. Запишись через к
+ нопку в календаре школы. Следующие вечер
+ а 18 марта\, 15 апреля и 11 мая в 18:00\, онлайн 15
+  июня и 13 июля.\n\nКалендарь школы: https://infopo
+ ol.med-akademie.de/redir.php?action=event&schule=logopaede-nuernberg\nУс
+ ловия: https://www.med-akademie.de/gesundheitsfachberuf/schule-fuer-l
+ ogopaedie-nuernberg/
+LOCATION:Rollnerstraße 111a\, Nürnberg
+URL:https://infopool.med-akademie.de/redir.php?action=event&schule=logopaed
+ e-nuernberg
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Информационный вечер в школе лого
+ педии
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

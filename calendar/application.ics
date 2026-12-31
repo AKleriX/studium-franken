@@ -1,0 +1,35 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Gid po uchebe//2027//RU
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:application-2027@gid-po-uchebe
+DTSTAMP:20261231T203340Z
+DTSTART;VALUE=DATE:20270715
+DTEND;VALUE=DATE:20270716
+TRANSP:TRANSPARENT
+SUMMARY:Срок · Подача в Бамберг на зимний сем
+ естр
+DESCRIPTION:По действующим правилам это после
+ дний день подачи на зимний семестр 2027/28 ч
+ ерез SIMBA. Надёжнее отправить всё в июне. С
+ охрани подтверждение.\n\nИнструкция вуза:
+  https://www.uni-bamberg.de/studium/interesse-internationale/ohne-austausc
+ hprogramm-bachelor/wie-bewerbe-ich-mich/
+LOCATION:SIMBA
+URL:https://www.uni-bamberg.de/studium/interesse-internationale/ohne-austau
+ schprogramm-bachelor/wie-bewerbe-ich-mich/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Срок · Подача в Бамберг на зимний с
+ еместр
+TRIGGER:-P13DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Срок · Подача в Бамберг на зимний с
+ еместр
+TRIGGER:-P2DT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,36 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Gid po uchebe//2027//RU
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:rueckmeldung-2027@gid-po-uchebe
+DTSTAMP:20261231T203340Z
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270208
+TRANSP:TRANSPARENT
+SUMMARY:Срок · Rückmeldung: оплатить взнос FAU (дата
+  ориентировочная)
+DESCRIPTION:Дата ориентировочная: 1–7 февраля. 
+ Точный день уточни.\n\nЧтобы остаться сту
+ денткой FAU летом 2027 года\, нужно вовремя п
+ еревести семестровый взнос. Ориентир — 8
+ 2 € и первая неделя февраля. Если деньги 
+ не придут в срок\, вуз может отчислить. То
+ чную сумму\, счёт и дату возьми из письма 
+ FAU\, его присылают в январе. В назначении 
+ платежа укажи номер студенческого билет
+ а\, фамилию и имя.\n\nСтраница FAU: https://www.fau.de
+ /studium/studienorganisation/studierendenangelegenheiten/rueckmeldung-und-
+ semesterbeitrag/\nДаты FAU: https://www.fau.de/studium/bewerbung-und-z
+ ulassung/alle-fristen-und-termine/
+LOCATION:FAU
+URL:https://www.fau.de/studium/studienorganisation/studierendenangelegenhei
+ ten/rueckmeldung-und-semesterbeitrag/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Срок · Rückmeldung: оплатить взнос FAU (да
+ та ориентировочная)
+TRIGGER:-P6DT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

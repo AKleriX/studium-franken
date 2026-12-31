@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Gid po uchebe//2027//RU
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:start-tk-2027@gid-po-uchebe
+DTSTAMP:20261231T203340Z
+DTSTART;VALUE=DATE:20270801
+DTEND;VALUE=DATE:20270802
+TRANSP:TRANSPARENT
+SUMMARY:Старт Ausbildung в TK
+DESCRIPTION:Первый день обучения в Techniker Krankenkass
+ e. Договор и разрешение миграционного ве
+ домства нужны до этого дня.\n\nВакансия TK25
+ 499: https://www.tk.de/stellenangebote/Ausbildung-zum-Kaufmann-im-Gesundhe
+ itswesen-Leistungsexperte-m-w-d-TK25499
+LOCATION:Bahnhofstraße 11\, Nürnberg
+URL:https://www.tk.de/stellenangebote/Ausbildung-zum-Kaufmann-im-Gesundheit
+ swesen-Leistungsexperte-m-w-d-TK25499
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Старт Ausbildung в TK
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

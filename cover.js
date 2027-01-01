@@ -159,7 +159,8 @@ function mark(){
 // One line under the buttons: what the light shows, or that there are words on the back.
 function say(){
   const city=cityOf(which),n=countFor(state.id);
-  status.innerHTML=held||dark&&dialMoved?city!=='nue'||!photo()?({erl:'Свет в окнах, подсветка оранжереи и фонари дорисованы поверх дневного снимка.',bam:'Свет в окнах, подсветка ратуши и фонари у реки дорисованы поверх дневного снимка.',nue:'Свет в окнах и на мосту дорисован поверх дневного снимка.'})[city]:
+  // Not under a resting finger: a text that comes and goes would push the page down and up.
+  status.innerHTML=held==='lamp'||dark&&dialMoved?city!=='nue'||!photo()?({erl:'Свет в окнах, подсветка оранжереи и фонари дорисованы поверх дневного снимка.',bam:'Свет в окнах, подсветка ратуши и фонари у реки дорисованы поверх дневного снимка.',nue:'Свет в окнах и на мосту дорисован поверх дневного снимка.'})[city]:
     n===8?'Горят все восемь фонарей на крытом мосту и окна Weinstadel.':n?`На крытом мосту ${n===1?'горит':'горят'} ${n} из 8 фонарей, по одному за каждый выполненный шаг плана.`:'На крытом мосту пока темно. Каждый выполненный шаг плана зажигает там один фонарь.'
     :signed&&!turned?signed.city===city?'На обороте этого снимка есть подпись.':`На обороте снимка «${places[signed.city]}» есть подпись.`:'';
 }
@@ -219,7 +220,7 @@ async function turn(to){
 flip.onclick=()=>turn(!turned);
 g.addEventListener('click',e=>{
   if(!e.target.closest('[data-note=drop]'))return;
-  keepNote(null);fitBack(fillBack(front()));flip.focus();notice('Подпись убрана');
+  keepNote(null);fitBack(fillBack(front()));flip.focus({preventScroll:true});notice('Подпись убрана');
 });
 addEventListener('resize',()=>{if(turned)fitBack(front().querySelector('.rvs'))});
 panels.sign={name:'Подписать снимок',caption:'Обложка',
@@ -233,7 +234,8 @@ panels.sign={name:'Подписать снимок',caption:'Обложка',
     const text=root.querySelector('#sign-text'),city=root.querySelector('#sign-city'),left=root.querySelector('#sign-left'),status=root.querySelector('#sign-status');
     if(signed){text.value=signed.text;city.value=signed.city}
     const count=()=>{const n=maxNote-text.value.length;left.textContent=`${plural(n,'Остался','Осталось','Осталось')} ${n} ${plural(n,'знак','знака','знаков')}`};
-    const ready=()=>{if(text.value.trim())return true;status.textContent='Сначала напиши текст.';text.focus();return false};
+    // The message stands right under the field, where a keyboard does not cover it.
+    const ready=()=>{if(text.value.trim())return true;left.innerHTML='<b>Сначала напиши текст.</b>';if(!byFinger)text.focus();return false};
     text.oninput=()=>{count();status.textContent=''};count();
     root.querySelector('#sign-form').onsubmit=async e=>{
       e.preventDefault();if(!ready())return;
@@ -245,7 +247,11 @@ panels.sign={name:'Подписать снимок',caption:'Обложка',
     root.querySelector('#sign-look').onclick=()=>{
       if(!ready())return;
       keepNote({city:city.value,text:text.value.trim()});returnFocus=null;
-      dialog.addEventListener('close',()=>setTimeout(()=>{scrollTo({top:0});reveal(city.value,true)},80),{once:true});dismiss();
+      dialog.addEventListener('close',()=>setTimeout(()=>{
+        const r=deck.getBoundingClientRect();
+        if(r.top<$('#mast').offsetHeight||r.bottom>innerHeight)deck.scrollIntoView({block:'center'});
+        reveal(city.value,true);
+      },80),{once:true});dismiss();
     };
   }};
 function reveal(city,over){
@@ -301,11 +307,11 @@ async function bringUp(city){
   alive[city]=one;rest();one.set({...scene});one.draw();
   requestAnimationFrame(()=>requestAnimationFrame(()=>canvas.classList.add('on')));
   $('#dial-open').hidden=false;tray.classList.remove('flat');
-  if(held&&one===photo()){const by=held;hold('');if(by==='lamp'){dialMoved=true;setAll({live:null,hour:23.5})}else hold(by)}
+  if(held&&one===photo()){const by=held;hold('');if(by==='lamp'){dialMoved=true;setAll({live:null,hour:23.5});say()}else hold(by)}
   mark();
   return true;
 }
-const idle=()=>new Promise(go=>('requestIdleCallback' in window?requestIdleCallback:f=>setTimeout(f,300))(go,{timeout:2500}));
+const idle=()=>new Promise(go=>whenIdle(go));
 // A new WebGL picture holds up everything that moves for a moment, so the first one comes after the opening.
 // The pile goes on floating, that is too slow to show it.
 const opened=()=>Promise.race([new Promise(go=>setTimeout(go,document.getAnimations?5000:3200)),

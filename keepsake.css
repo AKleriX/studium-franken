@@ -42,6 +42,8 @@
 .keep-note textarea{width:100%;min-height:6rem;max-height:15rem;field-sizing:content;padding:.7rem .9rem;border:1px solid #928692;border-radius:.7rem;background:#fff;font-size:1rem;line-height:1.5;resize:vertical}
 .keep-end{align-self:center;padding-top:1.9rem}
 .keep-chips{display:flex;flex-wrap:wrap;gap:.13rem;margin-top:.75rem;padding:.25rem;border-radius:1.7rem;background:#fff}
+/* The picture is being drawn. */
+.keep-save [aria-busy=true]{opacity:.55;cursor:progress}
 .keep-chips button{flex:1 1 auto;min-height:2.75rem;padding:.6rem .5rem;border-radius:3rem;font-size:.97rem;line-height:1.3;letter-spacing:-.02em;text-align:center;transition:background .27s,color .27s}
 .keep-chips [aria-pressed=true]{background:var(--ink);color:#fff}
 /* Two lines high, so that the answers do not move away when one of them is chosen */

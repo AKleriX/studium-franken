@@ -1,7 +1,7 @@
 'use strict';
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
 const {urls,chapters,events,letters,words,facts}=guide;
-const version='03cf9c25';
+const version='894e15c1';
 // Heavy parts live in their own files and arrive when they are needed, four of them with their own style sheet.
 const loading={},arrived=new Set();
 const fetchPart=(tag,key,file)=>loading[file]??=new Promise((done,fail)=>{
@@ -174,28 +174,50 @@ function markWords(root){
       const before=/[«„(]*$/.exec(node.data)[0],after=/^[»“).,;:!?]*/.exec(rest.data)[0],whole=document.createElement('span');
       whole.className='whole';whole.append(before,b,after);
       node.data=node.data.slice(0,node.length-before.length);rest.data=rest.data.slice(after.length);
-      tail.replaceWith(whole);
+      tail.replaceWith(whole);whole.closest('p,dd').classList.add('unfolds');
       nodes.push(rest);
     }
   }
 }
-function unfoldWord(b){
-  const open=b.getAttribute('aria-expanded')==='true',home=b.closest('p,dd');
-  const old=b.harp;
+// The card stands right under the line of its word: a float as wide as the text has no room beside the word, so it goes below that line, and the rest of the text goes on below the card.
+// quiet: the page has been drawn anew and the card is simply there again.
+function unfoldWord(b,quiet=false){
+  const open=b.getAttribute('aria-expanded')==='true',old=b.harp;
   b.setAttribute('aria-expanded',String(!open));
   if(open){
-    old.classList.add('shut');
-    const gone=()=>{if(old.classList.contains('shut')){old.remove();if(b.harp===old)b.harp=null}};
-    if(reduce())gone();else setTimeout(gone,430);
+    b.harp=null;old.classList.add('shut');
+    vanish(old,tween(old,[{height:old.offsetHeight+'px'},{height:'0px'}],240,{fill:'forwards'}));
     return;
   }
-  if(old){old.classList.remove('shut');return}
-  const {parts,ru}=wordList.find(x=>x.w===b.dataset.word),harp=document.createElement('div');
+  const {parts,ru}=wordList.find(x=>x.w===b.dataset.word),harp=document.createElement('span');
   harp.className='harp shut';
-  harp.innerHTML=`<div class="folds">${parts.map(([de,t],i)=>`<span class="fold" style="--n:${i}"><b lang="de">${de}</b><small>${t}</small></span>`).join('')}</div><p>${ru}</p>`;
-  if(home.tagName==='DD')home.append(harp);else home.after(harp);
-  b.harp=harp;harp.offsetWidth;harp.classList.remove('shut');
-  if(harp.getBoundingClientRect().bottom>innerHeight)harp.scrollIntoView({block:'nearest',behavior:reduce()?'auto':'smooth'});
+  harp.innerHTML=`<span class="harp-card"><span class="folds">${parts.map(([de,t],i)=>`<span class="fold" style="--n:${i}"><b lang="de">${de}</b><small>${t}</small></span>`).join('')}</span><span class="sense">${ru}</span></span>`;
+  b.harp=harp;b.closest('.whole').after(harp);pointHarp(b);
+  if(quiet){harp.classList.remove('shut');return}
+  const tall=harp.offsetHeight,show=()=>{
+    // The bar at the lower edge of a page would cover the card.
+    const bar=harp.closest('.sheet-root,.letter-page')?.querySelector('.sheet-bar:not([hidden]),.letter-bar:not(.off)'),low=harp.getBoundingClientRect().top+tall+10-innerHeight+(bar?.offsetHeight||0);
+    if(low>1)(dialog.open?dialog:window).scrollBy({top:low,behavior:reduce()?'auto':'smooth'});
+  };
+  show();harp.classList.remove('shut');
+  // A card at the very end of a page can be scrolled to only when it has its height.
+  whenDone(tween(harp,[{height:'0px'},{height:tall+'px'}],280),()=>{if(b.harp===harp)show()});
+}
+// The arrow of the card points at the word. Where the text is wider than the card, the card stands under the word.
+function pointHarp(b){
+  const {harp}=b,card=harp.firstElementChild,folds=card.firstElementChild,first=folds.firstElementChild,last=folds.lastElementChild;
+  // No part of the word is broken: a strip without room for it unfolds downwards.
+  harp.classList.remove('tall');card.style.marginLeft=0;harp.classList.toggle('tall',last.offsetLeft+last.offsetWidth-first.offsetLeft>folds.offsetWidth+1);
+  const box=harp.getBoundingClientRect(),word=b.getBoundingClientRect(),at=word.left+word.width/2-box.left,wide=card.getBoundingClientRect().width,by=Math.max(0,Math.floor(Math.min(box.width-wide,at-wide/2)));
+  card.style.marginLeft=by+'px';card.style.setProperty('--at',Math.max(20,Math.min(wide-20,at-by))+'px');
+}
+window.addEventListener('resize',()=>$$('.word[aria-expanded=true]').forEach(b=>{if(b.harp?.offsetWidth)pointHarp(b)}));
+// What the reader has unfolded in a part of the page, and the same again after that part was drawn anew.
+const unfoldedIn=root=>({details:[...root.querySelectorAll('details')].flatMap((d,i)=>d.open?[i]:[]),words:[...root.querySelectorAll('.word[aria-expanded=true]')].map(b=>b.dataset.word)});
+function unfoldAgain(root,{details=[],words=[]}){
+  const all=root.querySelectorAll('details');
+  details.forEach(i=>{if(all[i])all[i].open=true});
+  words.forEach(w=>{const b=root.querySelector(`[data-word="${w}"]`);if(b)unfoldWord(b,true)});
 }
 
 // ---------- Pages of the drawer ----------
@@ -314,7 +336,7 @@ function renderGrid(){
   $$('[data-filter]').forEach(b=>b.onclick=()=>filterTopics(b.dataset.filter,place));
   $('#where').onchange=e=>filterTopics(kind,e.target.value);
   $('#reset').onclick=()=>{filterTopics('all','all');$('[data-filter="all"]').focus({preventScroll:true})};
-  $('#near').onclick=e=>{filterTopics(kind,e.currentTarget.dataset.city);$('#where').focus({preventScroll:true})};
+  $('#near').onclick=e=>{filterTopics(kind,e.currentTarget.dataset.city);$('[data-filter][aria-pressed=true]').focus({preventScroll:true})};
 }
 const renderLetters=()=>{$('#drafts').innerHTML=drafts.map(envelope).join('')};
 function followSelection(){
@@ -462,6 +484,22 @@ function vanish(el,animation){
   if(animation)animation.finished.then(()=>el.remove(),()=>el.remove());
   else el.remove();
 }
+// Changes the page while one thing, an element or what a selector finds before and after, stays where it is on the screen. Safari leaves that to the page.
+function steady(what,change){
+  const find=()=>typeof what==='string'?$(what):what,at=()=>{const r=find()?.getBoundingClientRect();return r?.height?r.top:NaN},was=at();
+  change();
+  const by=at()-was;
+  if(by&&was<innerHeight)(find().closest('dialog')||window).scrollBy({top:by,behavior:'instant'});
+}
+// Work that can wait gets a moment in which nobody touches or scrolls. Safari on a phone cannot say when it is idle.
+let stirred=-1e4;
+['pointerdown','touchmove','wheel','scroll'].forEach(n=>addEventListener(n,()=>{stirred=performance.now()},{capture:true,passive:true}));
+function whenIdle(go,end=performance.now()+4000){
+  setTimeout(()=>{
+    const now=performance.now();
+    if(now-stirred<500&&now<end)whenIdle(go,end);else if(window.requestIdleCallback)requestIdleCallback(go,{timeout:2500});else go();
+  },120);
+}
 // Runs fn once, when the element comes into view.
 function whenSeen(el,fn,margin='0px'){
   if(!el)return;
@@ -568,7 +606,15 @@ function renderDates(){
   $('#dates').innerHTML=`<ol class="ribbon">${rows.join('')}</ol>${later.size?`<button class="plain more-dates">Ещё ${later.size} ${plural(later.size,'дата','даты','дат')} ${icon('chevron')}</button>`:''}${gone.length?`<h3 class="gone-head">Прошедшие даты</h3><ol class="ribbon gone">${gone.map(eventRow).join('')}</ol>`:''}`;
   $$('#dates details').forEach(d=>{if(open.has(d.closest('li').dataset.event))d.open=true});
   const more=$('.more-dates');
-  if(more)more.onclick=()=>{$('#dates').classList.add('full');$('#dates .event.later summary').focus({preventScroll:true})};
+  // The new rows come in between the others, mostly above the button. So nothing jumps, and then the list runs back to the first of them.
+  if(more)more.onclick=()=>{
+    const fresh=$$('#dates .later');
+    steady($$('#dates .ribbon:not(.gone)>li:not(.later)').pop(),()=>$('#dates').classList.add('full'));
+    fresh.forEach(li=>tween(li,[{opacity:0},{opacity:1}],500));
+    $('#dates .event.later summary').focus({preventScroll:true});
+    const by=fresh[0].getBoundingClientRect().top-$('#mast').offsetHeight-64;
+    if(by<0)scrollBy({top:by});
+  };
   $$('[data-ribbon]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.ribbon==='all')===all)));
   $('#ribbon-note').textContent=all?`Все даты: ${list.length}. Рядом с каждой написано, что это: срок, встреча, экзамен, приём, старт или задача.`:`Маршрут «${profile(state.id).name}»: ${shown.length} ${plural(shown.length,'дата','даты','дат')} из ${list.length}.`;
   const details=$$('#dates details'),toggle=$('#toggle-all');
@@ -645,6 +691,8 @@ const isDone=(i,id=state.id)=>state.done.has(token(i,id));
 const countFor=id=>[0,1,2,3,4,5,6,7].reduce((n,i)=>n+Number(isDone(i,id)),0);
 const ownCount=id=>[2,3,4,5,6,7].reduce((n,i)=>n+Number(isDone(i,id)),0);
 const firstPending=()=>[0,1,2,3,4,5,6,7].findIndex(i=>!isDone(i));
+// The next open step after this one. After the last one it goes on from the first.
+const nextAfter=i=>[1,2,3,4,5,6,7].map(k=>(i+k)%8).find(k=>!isDone(k))??-1;
 const bitsOf=i=>tasks[i].bits?(state.bits[tasks[i].bits]||[]):[];
 const isDay=s=>{const t=typeof s==='string'?Date.parse(s+'T00:00Z'):NaN;return !isNaN(t)&&s>'2000'&&s<'2100'&&new Date(t).toISOString().slice(0,10)===s};
 // One damaged value must not stop the page, so only what has the right form is taken over.
@@ -740,11 +788,44 @@ if(window.TelegramWebviewProxy){
     try{TelegramWebviewProxy.postEvent('cancellingTouch','{}')}catch{}
   },{passive:true}));
 }
+const routeName=p=>p.name+(countFor(p.id)>0?' · '+countFor(p.id)+'/8':'');
 function selector(){
-  const option=p=>`<option value="${p.id}" ${p.id===state.id?'selected':''}>${p.name}${countFor(p.id)>0?' · '+countFor(p.id)+'/8':''}</option>`;
+  const option=p=>`<option value="${p.id}" ${p.id===state.id?'selected':''}>${routeName(p)}</option>`;
   const opts=Object.keys(routeGroups).map(k=>`<optgroup label="${routeGroups[k]}">${programs.filter(p=>p.group===k).map(option).join('')}</optgroup>`).join('');
   return `<label class="route-label"><span>${state.chosen?'Маршрут':'Пример'}</span><span class="route-box"><select id="route" aria-label="Маршрут">${opts}</select>${icon('chevron')}</span></label>
     <button class="${state.chosen?'plain':'primary'} pick-route" data-open="routes">${icon('sheet')}${state.chosen?'Сравнить маршруты':'Выбрать свой маршрут'}</button>`;
+}
+// An iPhone opens the list, the date wheel or the keyboard of a field that gets the focus from a script. So after a press with a finger no field gets it unasked.
+let byFinger=false,presses=0;
+document.addEventListener('pointerdown',e=>{byFinger=e.pointerType==='touch';presses++},true);
+document.addEventListener('keydown',()=>{byFinger=false},true);
+// twice: the second half of a double click or a double tap. Phones count every tap as a first one, so time and place decide as well.
+// Something else may lie under the finger by then, a click on that is lost on purpose. What a label hands on to its checkbox belongs to the same press.
+let twice=false,lastClick={};
+document.addEventListener('click',e=>{
+  if(e.detail<2&&lastClick.press===presses)return;
+  const on=e.target.closest('button,a,summary,label')||e.target,near=e.detail>0&&e.timeStamp-lastClick.time<400&&Math.hypot(e.clientX-lastClick.x,e.clientY-lastClick.y)<25;
+  twice=near||e.detail>1;if(twice)setTimeout(()=>{twice=false});
+  if(!near)lastClick={press:presses,time:e.timeStamp,x:e.clientX,y:e.clientY,on};
+  else if(on!==lastClick.on){e.preventDefault();e.stopPropagation()}
+},true);
+// Draws the inside of a box anew around one menu that stays the same element, so it needs no focus from here.
+function drawAround(menu,box,html){
+  const next=document.createElement('div');
+  next.innerHTML=html;
+  let old=box.querySelector(menu),twin=next.querySelector(menu);
+  if(!old||!twin){box.innerHTML=html;return}
+  for(;old!==box;old=old.parentNode,twin=twin.parentNode){
+    const fresh=[...twin.parentNode.childNodes],at=fresh.indexOf(twin);
+    [...old.parentNode.childNodes].forEach(n=>{if(n!==old)n.remove()});
+    old.before(...fresh.slice(0,at));old.after(...fresh.slice(at+1));
+  }
+}
+function drawPicker(){
+  drawAround('#route',$('#route-picker'),selector());
+  const menu=$('#route');
+  [...menu.options].forEach(o=>{const name=routeName(profile(o.value));if(o.text!==name)o.text=name});
+  if(menu.value!==state.id)menu.value=state.id;
 }
 function taskLinks(links){
   return `<div class="refs">${links.map(([k,label])=>byId(k)?`<button data-open="${k}">${label}</button>`:linkTo(k,label)).join('')}</div>`;
@@ -807,10 +888,15 @@ function setupJourney(){
     </div>
     <p class="plan-foot"><span id="save-label"></span></p>
     <div id="town"></div>`;
-  $('#route-picker').onchange=e=>{if(e.target.id==='route')activate(e.target.value,true)};
-  const toggle=(btn,pane)=>{pane.hidden=!pane.hidden;btn.setAttribute('aria-expanded',String(!pane.hidden))};
-  $('#backup').onclick=e=>toggle(e.currentTarget,$('#backup-sheet'));
-  $('#all-steps').onclick=e=>toggle(e.currentTarget,$('#outline'));
+  $('#route-picker').onchange=e=>{if(e.target.id==='route')activate(e.target.value)};
+  // Only one of the two is open, so it always begins right under the buttons. The page moves up only as far as the pressed button stays in view.
+  const panes=[[$('#all-steps'),$('#outline')],[$('#backup'),$('#backup-sheet')]];
+  panes.forEach(([btn,pane])=>{btn.onclick=()=>{
+    const open=pane.hidden;
+    panes.forEach(([b,p])=>{p.hidden=p!==pane||!open;b.setAttribute('aria-expanded',String(!p.hidden))});
+    const by=Math.min(pane.getBoundingClientRect().bottom+12-innerHeight,btn.getBoundingClientRect().top-$('#mast').offsetHeight-12);
+    if(open&&by>0)scrollBy({top:by});
+  }});
   $('#copy-pass').onclick=async()=>{
     const ok=await writeClipboard($('#pass').value);
     if(ok)notice('Код скопирован');else{$('#pass').focus();$('#pass').select();notice('Скопируй выделенный код вручную')}
@@ -821,7 +907,7 @@ function setupJourney(){
     if(!field.value.trim()){say('Вставь код в поле.');return}
     let found;
     try{found=decodeCode(field.value)}catch(x){say(x.message==='cut'?'Код скопирован не целиком. Скопируй его ещё раз.':'Код не распознан. Он начинается с FR27.');return}
-    mergeCode(found);activate(found.id||state.id);field.value='';
+    mergeCode(found);steady('#restore-form',()=>activate(found.id||state.id));field.value='';
     const n=found.done.size;
     say(n?`${plural(n,'Перенесена','Перенесено','Перенесено')} ${n} ${plural(n,'отметка','отметки','отметок')}.`:'Данные из кода перенесены. Выполненных шагов в нём нет.');
   };
@@ -832,14 +918,16 @@ function setupJourney(){
     const d=btn.dataset;
     if(d.complete!==undefined){
       // A quick second click must not mark a step that has just slid under the pointer.
-      if(+d.complete!==cursor||e.detail>1||e.detail&&e.timeStamp-lastCheck<480&&!isDone(cursor))return;
+      if(+d.complete!==cursor||twice||e.detail&&e.timeStamp-lastCheck<480&&!isDone(cursor))return;
       lastCheck=e.timeStamp;
-      const i=cursor,had=isDone(i);
+      const i=cursor,had=isDone(i),r=btn.getBoundingClientRect();
+      pressed=[r.left+r.width/2,r.top-$('#plan').getBoundingClientRect().top];
       mark(i,!had);
-      if(had&&tasks[i].bits)state.bits[tasks[i].bits]=bitsOf(i).filter(k=>k!=='*');
-      settle(had?null:i,had?i:firstPending());
-      if(had)say('Отметка снята');
-    }else if(d.next!==undefined||d.step!==undefined)goStep(d.next!==undefined?firstPending():+d.step);
+      if(!had){settle(i,nextAfter(i));return}
+      if(tasks[i].bits)state.bits[tasks[i].bits]=bitsOf(i).filter(k=>k!=='*');
+      steady('#focus-step .quest-actions',()=>settle(null,i));
+      $('[data-complete]').focus({preventScroll:true});say('Отметка снята');
+    }else if(d.next!==undefined||d.step!==undefined)goStep(d.next!==undefined?nextAfter(cursor):+d.step);
     else if(d.route)activate(d.route,true);
   });
   main.addEventListener('change',e=>{
@@ -862,9 +950,10 @@ function setupJourney(){
   drawJourney();
 }
 const say=t=>{$('#feedback').textContent=t};
-// Saves, draws and, if a stamp was just earned, shows it before the next step takes over.
+// Saves, draws and, if a stamp was just earned, shows it before the next step takes over. The page moves only to another step.
 function settle(won,next){
-  state.chosen=true;persist();cursor=next;drawJourney(won,true);renderDates();
+  const move=next!==cursor;
+  state.chosen=true;persist();cursor=next;drawJourney(won,move);renderDates();
 }
 function toggleBit(i,key,on){
   const name=tasks[i].bits,all=bitSets[name].map(b=>b[0]),set=new Set(bitsOf(i));
@@ -875,19 +964,21 @@ function toggleBit(i,key,on){
   // '*' remembers that the step was completed by its pieces, so taking one away opens it again.
   if(!on&&set.has('*')){set.delete('*');if(isDone(i))mark(i,false)}
   state.bits[name]=set.has('*')?[...have,'*']:have;
-  if(won!==null){settle(won,i);$('#step-title').focus({preventScroll:true});return}
-  state.chosen=true;persist();drawJourney();
-  $(`[data-bit="${key}"]`)?.focus({preventScroll:true});
+  // The pressed row stays under the finger, whatever changes above it.
+  const row=`[data-bit="${key}"]`;
+  if(won!==null){steady(row,()=>settle(won,i));$('#step-title').focus({preventScroll:true});return}
+  state.chosen=true;persist();steady(row,()=>drawJourney());
+  $(row)?.focus({preventScroll:true});
 }
 function goStep(i,scroll=true){
   cursor=i;drawJourney(null,scroll);
 }
-function activate(id,refocus=false){
+// move: the plan comes into view, as after a press on a step.
+function activate(id,move=false){
   if(!profile(id))return;
   state.id=id;state.chosen=true;tasks=makeSteps(profile(id));cursor=firstPending();
-  persist();drawJourney();renderDates();
-  if(refocus)$('#route').focus({preventScroll:true});
-  tween($('#focus-step'),[{opacity:.44,translate:'12px 0'},{opacity:1,translate:'0 0'}],310);
+  persist();drawJourney(null,move);renderDates();
+  if(!move)tween($('#focus-step'),[{opacity:.44,translate:'12px 0'},{opacity:1,translate:'0 0'}],310);
 }
 function drawTerm(){
   const note=$('#term-note'),e=eventList().find(x=>x.id.startsWith('rueckmeldung')&&forRoute(x)&&!isPast(x)&&x.date<=addDays(today(),60));
@@ -895,12 +986,12 @@ function drawTerm(){
   if(e)note.innerHTML=e.mine?`Взнос FAU (Rück\u00admeldung) оплатить до <b>${dateText(e.date,true)}</b>. <button data-open="dates">Изменить дату</button>`:
     `Примерный срок взноса FAU (Rück\u00admeldung): <b>${glue(e.label[0].toLowerCase()+e.label.slice(1))} 2027 года</b>. Точный день стоит в письме FAU. <button data-open="dates">Вписать свою дату</button> <button data-open="fau">Подробнее</button>`;
 }
-let town=null;
+let town=null,drawn='';
 // Under a narrow stamp a long name may be divided at these seams: Kaiser-burg.
 const divided=name=>name.replace(/(\S)(?=burg|steg|nalzug|zug|nottenkirche|tenkirche|kirche|torturm|turm|haus|gerber|gasse|berger|nischer|bertus|gerie|rieder)/g,'$1\u00ad');
 function drawJourney(won=null,move=false,typing=false){
   const p=profile(state.id),n=countFor(state.id),finished=cursor===-1,date=i=>shortDate(state.when[token(i)]);
-  $('#route-picker').innerHTML=selector();
+  drawPicker();
   // At step 3 its button keeps its place, otherwise the row of stamps would move under the finger.
   $('#route-line').innerHTML=`<p>${factLine(p)} <button data-open="routes">Все условия</button>${finished?'':` <button data-step="2"${cursor===2?' style="visibility:hidden"':''}>К шагу 3</button>`}</p>`;
   $('#plan-call').textContent=n===8?'Мой план':state.done.size?'Продолжить план':'Начать план';
@@ -911,18 +1002,26 @@ function drawJourney(won=null,move=false,typing=false){
     focus.textContent='';
     if(won!==null||!finale.firstChild||finale.dataset.route!==state.id){
       finale.dataset.route=state.id;finale.innerHTML=finaleFallback();
+      const late=!arrived.has('keepsake');
       need('keepsake').then(()=>{
         if(cursor!==-1||finale.dataset.route!==state.id)return;
+        const here=finale.contains(document.activeElement);
         try{Keepsake.mount(finale,won!==null)}catch(e){complain(e);finale.innerHTML=finaleFallback()}
-        if(move)focusStep(finale);
+        // The reader may have gone on while the card was on its way.
+        if(move&&!late)focusStep(finale);else if(here)finale.querySelector('#step-title').focus({preventScroll:true});
       },()=>{});
     }
   }else if(typing)focus.querySelector('.step-stamp').outerHTML=stepStamp(cursor);
   else{
     finale.innerHTML='';
-    focus.innerHTML=taskView();markWords(focus);
+    // A tick draws the same step again, its open cards stay.
+    const kept=drawn===state.id+cursor?unfoldedIn(focus):{};
+    drawn=state.id+cursor;
+    focus.innerHTML=taskView();markWords(focus);unfoldAgain(focus,kept);
     focus.classList.toggle('is-done',isDone(cursor));
   }
+  // The card for the end is there before the last step is marked.
+  if(n===7)need('keepsake').catch(()=>{});
   $('#score').textContent=n+' из 8';
   $('.meter').setAttribute('aria-valuenow',n);
   $('.meter>div').style.transform='scaleX('+n/8+')';
@@ -938,10 +1037,10 @@ function drawJourney(won=null,move=false,typing=false){
   $('#outline').innerHTML=tasks.map((t,i)=>`<li><button data-step="${i}" ${i===cursor?'aria-current="step"':''} class="${isDone(i)?'done':''}"><span>${isDone(i)?icon('ok'):i+1}</span><span>${t.title}<small>${isDone(i)?'Выполнено'+(state.when[token(i)]?' '+dateText(state.when[token(i)]):''):t.when}</small></span></button></li>`).join('');
   $('#save-label').innerHTML=saveText();
   $('#pass').value=passCode();
-  // The note on the cover can get a line more or less, so it is written before the page moves.
-  document.dispatchEvent(new CustomEvent('plan',{detail:{done:n,won}}));
+  // The note on the cover can get a line more or less, so it is written before the page moves, and the plan stays where it is.
+  steady('#plan',()=>document.dispatchEvent(new CustomEvent('plan',{detail:{done:n,won}})));
   if(move)focusStep(finished?finale:focus);
-  if(won!==null)celebrate(won);
+  if(won!==null)celebrate(won,move);
   try{town?.sync(won)}catch(e){town=null;complain(e)}
 }
 // Safari deletes such data after seven days without a visit, a site on the home screen is an exception.
@@ -959,18 +1058,18 @@ function focusStep(box){
   if(r.top<top||r.top>innerHeight*.44)goal.scrollIntoView({block:'start'});
   tween(box,[{opacity:.52,transform:'translateY(7px)'},{opacity:1,transform:'none'}],320);
 }
-function celebrate(i){
+function celebrate(i,move){
   const p=profile(state.id),spot=placeFor(p.city,i),text='Марка «'+spot.name+'» в альбоме';
   say(text+(countFor(state.id)===8?'. Все восемь марок собраны.':''));
-  // On a phone the strip above the step shows the new stamp, a notice would only cover the button.
-  if(wide())notice(text);
+  // On a phone the strip above the step shows the new stamp, a notice would only cover the button. If the page stays where it is, the strip may be out of sight.
+  if(wide()||!move&&!visible($('.strip').getBoundingClientRect()))notice(text);
   const ticket=cursor===-1?null:$((wide()?'#stamps':'.strip')+' [data-step="'+i+'"]');
   if(!ticket||reduce())return;
   tween(ticket.querySelector('svg'),[
      {transform:'scale(1.68) rotate(-17deg)',opacity:0},{transform:'scale(.89) rotate(3deg)',opacity:1,offset:.49},{transform:'scale(1.08)',offset:.72},{transform:'scale(1)'}],590,{easing:'ease-out'});
   tween($('#score'),[{scale:1},{scale:1.16,rotate:'-6deg'},{scale:1}],540);
   // Residence permit, language, papers and money stay without sparks.
-  if(i===5)planeTo(ticket);
+  if(i===5){if(wide()&&innerHeight>480)planeTo(ticket)}
   else if(i===0||i===2||i===7)for(let k=0;k<12;k++){
     const a=2*Math.PI*k/12,r=(wide()?63:38)+(k%4)*9;
     const fleck=document.createElement('i');
@@ -978,9 +1077,11 @@ function celebrate(i){
     vanish(fleck,tween(fleck,[{transform:'scale(0)',opacity:0},{transform:'scale(1)',opacity:1,offset:.13},{opacity:1,offset:.5},{opacity:0,transform:`translate(${Math.sin(a)*r}px,${Math.cos(a)*r+14}px) rotate(${k*48}deg) scale(.43)`}],740+k%4*70,{delay:145,easing:'ease-out'}));
   }
 }
-// The application is on its way: a paper plane flies from the button to the new stamp.
+// The application is on its way: a paper plane flies from the button that was pressed to the new stamp beside the step. By now the button of the next step stands elsewhere.
+// The page may be scrolling, so the way is measured on the page and not on the screen. Not on a phone: there the stamp is far from the button, and a plane would come out of nowhere.
+let pressed=[0,0];
 function planeTo(ticket){
-  const a=$('#focus-step .primary').getBoundingClientRect(),b=ticket.getBoundingClientRect(),x0=a.left+a.width/2,y0=a.top,x1=b.left+b.width/2,y1=b.top+b.height/2;
+  const b=ticket.getBoundingClientRect(),[x0,down]=pressed,y0=$('#plan').getBoundingClientRect().top+scrollY+down,x1=b.left+b.width/2,y1=b.top+scrollY+b.height/2;
   const el=document.createElement('span'),lift=90+Math.abs(x1-x0)*.18,frames=[];
   el.className='courier';el.setAttribute('aria-hidden','true');el.innerHTML='<svg viewBox="0 -44 78 58"><use href="#plane"/></svg>';
   document.body.append(el);
@@ -1036,7 +1137,8 @@ function pageOf(id){
   return {section:p.caption,file:p.file,entry:p,html:()=>p.html(id),mount:root=>p.mount?.(root,id),item};
 }
 panels.letterSheet={file:'letter'};
-function showPanel(id,keepTop=0,returning=false){
+// parts: what was unfolded on this page before the reader went on from it.
+function showPanel(id,keepTop=0,returning=false,parts={}){
   const page=pageOf(id);
   if(!page)return;
   const initial=!dialog.open,late=page.file&&!arrived.has(page.file);
@@ -1055,19 +1157,22 @@ function showPanel(id,keepTop=0,returning=false){
   };
   const fill=()=>{
     try{body.innerHTML=titled(page.html());page.mount?.(body)}catch(e){complain(e);plain();return}
-    markWords(body);dialog.scrollTop=keepTop;focusTitle();watchTitle();
+    markWords(body);unfoldAgain(body,parts);dialog.scrollTop=keepTop;focusTitle();watchTitle();
   };
   if(late){
     body.innerHTML=`<h2 id="panel-title" tabindex="-1">${page.item.name}</h2><p class="panel-lead">Загружаю…</p>`;
-    // No answer at all: the plain version stands in from the fourth second on.
-    const soon=page.fallback&&setTimeout(()=>{if(dialog.open)plain()},4000);
-    need(page.file).then(()=>{clearTimeout(soon);if(current===id&&dialog.open)fill()},()=>{clearTimeout(soon);plain()});
+    // No answer at all: the plain version stands in from the fourth second on. Whoever has begun to read it keeps it.
+    let stand=false;
+    const soon=page.fallback&&setTimeout(()=>{if(dialog.open){plain();stand=true}},4000);
+    need(page.file).then(()=>{clearTimeout(soon);if(current===id&&dialog.open&&!(stand&&dialog.scrollTop>0))fill()},()=>{clearTimeout(soon);plain()});
   }
   $('#notice').classList.remove('visible');
   if(!dialog.open){
     // Without this the page jumps sideways when its scrollbar disappears.
     const gap=innerWidth-document.documentElement.clientWidth;
     if(gap>0)document.body.style.paddingRight=gap+'px';
+    // When the drawer closes, the browser gives the focus back. A menu would open again.
+    if(document.activeElement?.tagName==='SELECT')document.activeElement.blur();
     dialog.showModal();document.documentElement.classList.add('reading');
   }
   if(late){focusTitle();dialog.scrollTop=0}else fill();
@@ -1086,7 +1191,7 @@ function watchTitle(){
 function pushPanel(id,source){
   if(closing||going||!pageOf(id))return;
   if(current===id&&dialog.open){dialog.scrollTop=0;return}
-  if(dialog.open)chain=[...chain,{id:current,pos:Math.round(dialog.scrollTop)}];
+  if(dialog.open)chain=[...chain,{id:current,pos:Math.round(dialog.scrollTop),...unfoldedIn(body)}];
   else{returnFocus=source||document.activeElement;chain=[]}
   if(web){
     // Going back to an address with a section would scroll to the start of that section.
@@ -1095,7 +1200,8 @@ function pushPanel(id,source){
   }
   showPanel(id);
 }
-let closing=null,panelSource=null,flight=null;
+// swiped: the phone has already shown the way back itself, a second movement would only repeat it.
+let closing=null,panelSource=null,flight=null,swiped=false;
 function setPanelSource(next){
   if(panelSource===next)return;
   if(panelSource)panelSource.style.visibility='';
@@ -1138,7 +1244,7 @@ function carryPicture(reverse){
 function panelTransition(initial,returning,scroll){
   const surface=dialog.querySelector('.d-shell');
   stop(surface);stop(body);
-  if(reduce())return;
+  if(reduce()||swiped)return;
   const small=innerWidth<701;
   if(initial){
     carryPicture(false);
@@ -1161,7 +1267,7 @@ function leave(){
   const surface=dialog.querySelector('.d-shell');
   clearFlight();stop(surface);stop(body);
   const finish=()=>{closing=null;clearFlight();dialog.close()};
-  if(reduce()||!surface.animate){finish();return}
+  if(reduce()||swiped||!surface.animate){finish();return}
   carryPicture(true);
   dialog.classList.add('departing');
   const to=innerWidth<701?'translateY(10vh) scale(.98)':'translateX(18%) scale(.985)';
@@ -1210,9 +1316,9 @@ function openFromUrl(){
     showPanel(id);return;
   }
   if(current===id&&dialog.open&&!closing){chain=s?.chain||[];back.hidden=!chain.length;return}
-  const below=s?.chain||[],from=chain[below.length],returning=dialog.open&&below.length<chain.length;
+  const below=s?.chain||[],from=chain[below.length],returning=dialog.open&&below.length<chain.length,last=returning&&from?.id===id?from:{};
   chain=below;
-  showPanel(id,returning&&from?.id===id?from.pos:0,returning);
+  showPanel(id,last.pos,returning,last);
 }
 async function writeClipboard(text){
   try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);return true}}catch{}
@@ -1247,7 +1353,8 @@ function jumpTo(id){
   dismiss();
 }
 function setupOffline(){
-  const plate=$('#offline'),show=on=>{plate.hidden=!on;if(on)plate.textContent=`Нет сети. Показана сохранённая копия, данные от ${checkedOn}.`};
+  // The plate takes a line of the head of the page. What is being read must not slip down by that.
+  const plate=$('#offline'),put=on=>{plate.hidden=!on;if(on)plate.textContent=`Нет сети. Показана сохранённая копия, данные от ${checkedOn}.`},show=on=>{if(scrollY>45)steady('main',()=>put(on));else put(on)};
   addEventListener('offline',()=>show(true));addEventListener('online',()=>show(false));
   show(navigator.onLine===false);
   if(!('serviceWorker' in navigator)||location.protocol!=='https:')return;
@@ -1260,19 +1367,23 @@ function setupOffline(){
 }
 function boot(){
   renderGrid();setupJourney();setupCalendar();renderLetters();setupMotion();openFromUrl();setupOffline();
-  window.addEventListener('popstate',()=>{clearTimeout(going);going=0;openFromUrl()});
+  window.addEventListener('popstate',e=>{
+    clearTimeout(going);going=0;
+    if(e.hasUAVisualTransition){swiped=true;setTimeout(()=>{swiped=false})}
+    openFromUrl();
+  });
   back.onclick=()=>{
     if(web){goBack(1);return}
     const previous=chain[chain.length-1];
     if(!previous){leave();return}
-    chain=chain.slice(0,-1);showPanel(previous.id,previous.pos,true);
+    chain=chain.slice(0,-1);showPanel(previous.id,previous.pos,true,previous);
   };
   quit.onclick=dismiss;
   dialog.addEventListener('cancel',e=>{e.preventDefault();dismiss()});
   // Only a press that starts and ends on the backdrop closes the drawer, not the second half of a double click.
   let pressed=false;
   dialog.addEventListener('pointerdown',e=>{pressed=e.target===dialog});
-  dialog.addEventListener('click',e=>{if(e.target===dialog&&pressed&&e.detail<2)dismiss();pressed=false});
+  dialog.addEventListener('click',e=>{if(e.target===dialog&&pressed&&!twice)dismiss();pressed=false});
   document.addEventListener('click',e=>{
     if(e.target.closest('.nav-toggle')){
       // The menu button lies under the cross of the drawer: an impatient second tap is not meant for it.
@@ -1286,8 +1397,8 @@ function boot(){
     if(!el)return;
     const d=el.dataset;
     if(d.open)pushPanel(d.open,el);
-    else if(d.save)switchBookmark(d.save,el);
-    else if(d.word)unfoldWord(el);
+    else if(d.save){if(!twice)switchBookmark(d.save,el)}
+    else if(d.word){if(!twice)unfoldWord(el)}
     else if(d.jump){const part=body.querySelector('#'+d.jump);part.scrollIntoView({block:'start',behavior:reduce()?'auto':'smooth'});part.querySelector('h3').focus({preventScroll:true})}
     else if(d.all!==undefined)filterTopics('all','all');
     else if(d.go){
@@ -1309,6 +1420,10 @@ function boot(){
   },()=>{$('#town').hidden=true}),'600px');
   whenSeen($('#drafts'),()=>need('letter').catch(()=>{}),'600px');
   whenSeen($('#skyline'),()=>{$('#skyline').innerHTML=skyline()},'500px');
+  // The sheet of stamps and the letters open with one press, so they are fetched while nobody is waiting for them. Not if the reader saves traffic.
+  addEventListener('load',()=>setTimeout(()=>{
+    if(!navigator.connection?.saveData)whenIdle(()=>need('sheet').then(()=>whenIdle(()=>need('letter').catch(()=>{})),()=>{}));
+  },6000),{once:true});
   document.documentElement.classList.add('ready');document.documentElement.classList.remove('stuck');
   // On a slow line the browser stops following the section in the address before the page has its full height.
   const aim=document.getElementById(location.hash.slice(1));

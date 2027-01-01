@@ -5,11 +5,8 @@ const up=t=>t[0].toUpperCase()+t.slice(1);
 // A number stays on one line with its unit or month, a paragraph with its sign and its law, a range of hours in one piece.
 const ties=new RegExp(`(\\d) (?=€|\\d{3}\\b|абз|VwGO|AGVwGO|AufenthG|Bay|${monthNames.join('|')})|(§|Art\\.|абз\\.) `,'g');
 const tie=t=>t.replace(ties,'$1$2&nbsp;').replace(/(\d)–(?=\d)/g,'$1–&#8288;');
-// The second half of a double click or a double tap does nothing on these pages, because something else lies under the pointer by then.
-// Some phones count every tap as a first one, so time and place decide as well.
-let down={},twice=false;
-document.addEventListener('pointerdown',e=>{twice=e.timeStamp-down.timeStamp<400&&Math.abs(e.clientX-down.clientX)+Math.abs(e.clientY-down.clientY)<40;down=e},true);
-dialog.addEventListener('click',e=>{if((e.detail>1||e.detail&&twice)&&e.target.closest('.sheet-root,.sheet-no')){e.preventDefault();e.stopPropagation()}},true);
+// The second half of a double click or a double tap does nothing on these pages.
+dialog.addEventListener('click',e=>{if(twice&&e.target.closest('.sheet-root,.sheet-no')){e.preventDefault();e.stopPropagation()}},true);
 
 // ---------- The sheet of stamps ----------
 // «DSH-2» carries an invisible sign that keeps it on one line.
@@ -31,7 +28,7 @@ const topicOf=p=>topics.find(t=>t.id===p.topic);
 const ink=p=>INKS[programs.indexOf(p)%8];
 const picture=p=>topicOf(p)?`<img src="art/${topicOf(p).img}.webp" width="512" height="512" loading="lazy" decoding="async" alt="">`:placeSvg(placeById('schloss'));
 // The stamp in small has the edge of the stamps in the album.
-const mini=p=>`<svg class="sheet-mini" viewBox="0 0 76 92" aria-hidden="true"><path d="${EDGE}" fill="#fffefb" stroke="#331f2833" stroke-width=".8"/><rect x="7" y="7" width="62" height="78" rx="1" fill="${ink(p)}"/>${topicOf(p)?`<image href="art/${topicOf(p).img}.webp" x="9" y="17" width="58" height="58"/>`:placeSvg(placeById('schloss'),'x="11" y="17" width="54" height="58"')}</svg>`;
+const mini=p=>`<svg class="sheet-mini" viewBox="0 0 76 92" aria-hidden="true"><path d="${EDGE}" fill="#5a233d" fill-opacity=".3" transform="translate(0 1.7)"/><path d="${EDGE}" fill="#fffefb" stroke="#331f2833" stroke-width=".8"/><rect x="7" y="7" width="62" height="78" rx="1" fill="${ink(p)}"/>${topicOf(p)?`<image href="art/${topicOf(p).img}.webp" x="9" y="17" width="58" height="58"/>`:placeSvg(placeById('schloss'),'x="11" y="17" width="54" height="58"')}</svg>`;
 // No short word is left at the end of a line, and a long one that does not fit breaks where it should.
 const label=t=>t.replace('TH ','TH&nbsp;').replace(/ (в|и) /g,' $1&nbsp;').replace(/Слухо|Медстрахо|Востоко|Профессио/,'$&&shy;');
 const due=f=>!f.iso?'Срок уточни':(f.iso<today()?'Срок был ':'До ')+dateText(f.iso);
@@ -66,7 +63,7 @@ function sheetPage(){
   const chip=(key,value,text)=>`<button type="button" data-sieve="${key}" data-value="${value}">${text}</button>`;
   return `<h2 id="panel-title">Лист марок: <em>22 маршрута</em></h2>
     <p class="panel-lead">На каждой марке плата или зарплата, город, уровень немецкого и последний день подачи или день старта. Нажми на марку, чтобы открыть условия.</p>
-    <div class="sheet-root">
+    <div class="sheet-root sheet-all">
       <div class="sheet-tools"><button type="button" class="plain" data-unfold aria-expanded="${unfolded}" aria-controls="sheet-sieves"><span></span>${icon('chevron')}</button>
         <div class="sheet-sieves" id="sheet-sieves">${sieves.map(({key,name,list})=>`<div role="group" aria-label="${name}"><b aria-hidden="true">${name}</b><div>${chip(key,'','Все')}${list.map(([value,text])=>chip(key,value,text)).join('')}</div></div>`).join('')}</div>
         <p class="sheet-count"><span role="status"></span><button type="button" class="bare" data-reset>Сбросить</button></p></div>
@@ -87,7 +84,7 @@ function outline(w,h,p){
 }
 function mountSheet(root){
   const box=root.querySelector('.sheet-root'),$=s=>box.querySelector(s),$$=s=>Array.from(box.querySelectorAll(s));
-  const paper=$('.sheet-paper'),bar=$('.sheet-bar'),cells=$$('.sheet-cell'),head=dialog.querySelector('.panel-top');
+  const paper=$('.sheet-paper'),bar=$('.sheet-bar'),tray=$('.sheet-tray'),cells=$$('.sheet-cell'),head=dialog.querySelector('.panel-top');
   const said=t=>{$('[data-said]').textContent=t};
   // The focus goes to the filters if a filter has hidden the stamp it belongs to.
   const land=el=>[el,$('[data-unfold]'),$('[data-sieve]')].find(x=>x?.offsetWidth).focus({preventScroll:true});
@@ -99,6 +96,7 @@ function mountSheet(root){
       const rest=ul.querySelectorAll('.sheet-cell:not([hidden])').length%across;
       ul.querySelectorAll('.sheet-blank').forEach((b,i)=>{b.hidden=!rest||i>=across-rest});
     });
+    box.style.setProperty('--sheet-bar',bar.offsetHeight+'px');
     if(out)cut($('.sheet-out'));
   }
   function cut(cell){
@@ -163,7 +161,7 @@ function mountSheet(root){
     box.style.minHeight=box.offsetHeight+'px';
     whenDone(tween(sheet,[{height:'0px'},{height:tall+'px'}],440),()=>{box.style.minHeight=''});
     // A part of the slip has to show. If there is room, the stamp stays in view as well.
-    const r=cell.getBoundingClientRect(),room=dialog.clientHeight-bar.offsetHeight,top=r.top-head.offsetHeight-12;
+    const r=cell.getBoundingClientRect(),room=dialog.clientHeight-(bar.hidden?0:bar.offsetHeight),top=r.top-head.offsetHeight-12;
     const need=share=>r.bottom+Math.min(tall,room*share)-room;
     const way=Math.max(need(.34),Math.min(Math.max(need(.62),0),top));
     if(way)dialog.scrollBy({top:way,behavior:reduce()?'auto':'smooth'});
@@ -175,18 +173,30 @@ function mountSheet(root){
     if(!cell)return;
     const y=dialog.scrollTop-cell.nextElementSibling.offsetHeight;
     putBack(cell);
-    dialog.scrollTop=y;cell.querySelector('.sheet-take').focus();
+    dialog.scrollTop=y;
+    // On a small screen the top of the stamp would end up under the head of the drawer.
+    dialog.scrollTop-=Math.max(0,head.getBoundingClientRect().bottom+8-cell.getBoundingClientRect().top);
+    cell.querySelector('.sheet-take').focus({preventScroll:true});
   }
 
   // ---- Up to three routes for the table
   const tick=id=>$(`[data-stamp="${id}"] input`);
   function drawBar(full=false){
-    bar.hidden=picks.length<2;
+    const away=picks.length<2;
+    stop(bar);
+    if(away&&!bar.hidden)tween(bar,[{visibility:'visible',transform:'none'},{visibility:'visible',transform:`translateY(${bar.offsetHeight}px)`}],220);
+    bar.hidden=away;
     // The hint to choose one more is gone at once, it would lie on the bar.
     if(!bar.hidden){const n=document.getElementById('notice');n.classList.remove('visible');n.getAnimations?.().forEach(a=>a.finish())}
-    bar.querySelector('b').textContent=full?'Больше трёх сравнить нельзя.':`Выбрано ${picks.length} из 3`;
+    bar.querySelector('b').textContent=full?'Больше трёх нельзя.':`Выбрано ${picks.length} из 3`;
     bar.querySelector('span').textContent=full?'Убери один маршрут.':'';
-    $('.sheet-tray').innerHTML=[0,1,2].map(i=>{const p=profile(picks[i]);return p?`<button type="button" data-drop="${p.id}" aria-label="Убрать из сравнения. ${p.name}">${mini(p)}${icon('close')}</button>`:'<i></i>'}).join('');
+    // Only what has changed is drawn. The stamps that stay keep their pictures and move up.
+    const old=[...tray.querySelectorAll('button')],stay=old.filter(b=>picks.includes(b.dataset.drop)),less=!away&&stay.length<old.length,was=less?stay.map(b=>b.offsetLeft):[];
+    old.forEach(b=>{if(!stay.includes(b))b.remove()});
+    tray.querySelectorAll('i').forEach(i=>i.remove());
+    picks.map(profile).forEach(p=>{if(!tray.querySelector(`[data-drop="${p.id}"]`))tray.insertAdjacentHTML('beforeend',`<button type="button" data-drop="${p.id}" aria-label="Убрать из сравнения. ${p.name}"><span class="sheet-fly">${mini(p)}</span>${icon('close')}</button>`)});
+    tray.insertAdjacentHTML('beforeend','<i></i>'.repeat(3-picks.length));
+    was.map((x,i)=>x-stay[i].offsetLeft).forEach((by,i)=>{if(by)tween(stay[i],[{transform:`translateX(${by}px)`},{transform:'none'}],240)});
   }
   function pick(id,on){
     if(on&&picks.length===3){
@@ -203,10 +213,12 @@ function mountSheet(root){
     if(!on||bar.hidden)return;
     // The chosen stamp flies to its place in the bar. With the second one the bar itself comes up, but it must not carry the stamps along.
     const rise=late?bar.offsetHeight:0,lift=(el,y)=>tween(el,[{transform:`translateY(${y}px)`},{transform:'none'}],320);
-    (late?picks:[id]).forEach((x,i)=>{
-      const a=$(`[data-stamp="${x}"] .sheet-pic`).getBoundingClientRect();
-      if(!visible(a))return;
-      const place=bar.querySelector(`[data-drop="${x}"]`),[goal,cross]=place.children,b=goal.getBoundingClientRect(),delay=i*90;
+    // Everything is measured first, then everything moves.
+    (late?picks:[id]).map(x=>{
+      const place=bar.querySelector(`[data-drop="${x}"]`);
+      return {place,a:$(`[data-stamp="${x}"] .sheet-pic`).getBoundingClientRect(),b:place.firstElementChild.getBoundingClientRect()};
+    }).filter(f=>visible(f.a)).forEach(({place,a,b},i)=>{
+      const [goal,cross]=place.children,delay=i*90;
       const dx=a.left+a.width/2-b.left-b.width/2,dy=a.top+a.height/2-b.top-b.height/2,big=a.height/b.height;
       tween(goal,[{transform:`translate(${dx}px,${dy}px) rotate(-6deg) scale(${big})`,easing:'ease-out'},{transform:`translate(${dx*.8}px,${dy-26}px) rotate(-12deg) scale(${big})`,offset:.3,easing:'cubic-bezier(.5,0,.25,1)'},{transform:'none'}],640,{easing:'linear',delay});
       tween(cross,[{opacity:0},{opacity:1}],160,{delay:delay+560});
@@ -245,8 +257,14 @@ function mountSheet(root){
     else if(d.compare!==undefined)openTable();
     else if(d.open)leftBy=d.open;
   });
-  box.addEventListener('change',e=>{if(e.target.closest('.sheet-pick'))pick(e.target.closest('li').dataset.stamp,e.target.checked)});
-  drawSieves();drawBar();
+  box.addEventListener('change',e=>{
+    const t=e.target,li=t.closest('.sheet-pick')&&t.closest('li');
+    if(!li)return;
+    // The tick is painted at once, the bar and the flight start right after that frame.
+    const go=()=>{if(box.isConnected)pick(li.dataset.stamp,t.checked)};
+    if(t.checked&&picks.length<3)requestAnimationFrame(()=>setTimeout(go));else go();
+  });
+  drawBar();drawSieves();
   let width=0;
   if('ResizeObserver' in window)new ResizeObserver(([e])=>{
     if(e.contentRect.width===width)return;
@@ -392,16 +410,21 @@ panels.refusal.mount=root=>{
     const x=values(),old=state.no[about];
     if(old&&x.date===old.date&&x.why===old.why&&(asksLast(x)?x.last:'')===old.last)delete unsaved[about];else unsaved[about]=x;
     if(e.target.type==='date')complain(e.target.id.slice(6),'');
-    refresh();
+    // The advice of the former reason goes away, the pressed one stays under the finger.
+    steady(e.target,()=>refresh());
   });
   box.addEventListener('change',e=>{
     if(e.target.id!=='sheet-route')return;
-    about=e.target.value;told='';box.innerHTML=refusalForm();refresh();field('route').focus({preventScroll:true});
+    about=e.target.value;told='';drawAround('#sheet-route',box,refusalForm());refresh();
   });
   box.addEventListener('submit',e=>{
     e.preventDefault();
     const x=values(),bad=wrong(x);
-    if(bad){refresh('Не сохранено. Проверь дату.');field(bad).focus();return}
+    if(bad){
+      refresh('Не сохранено. Проверь дату.');
+      if(byFinger)field(bad).closest('.sheet-date').scrollIntoView({block:'center',behavior:reduce()?'auto':'smooth'});else field(bad).focus();
+      return;
+    }
     if(!x.why)$('[value=unknown]').checked=true;
     state.no[about]={date:x.date,last:asksLast(x)?x.last:'',why:x.why||'unknown'};delete unsaved[about];
     redraw();

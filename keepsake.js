@@ -387,9 +387,9 @@ function mount(finale,fresh){
   // The second press of a double click would only undo the first one, here and at the answers below.
   let skip=false;
   stage.onpointerdown=e=>{skip=e===stopped};
-  stage.onclick=e=>{if(!skip&&e.detail<2)turn(!over)};
-  get('#keep-turn').onclick=e=>{
-    if(e.detail>1)return;
+  stage.onclick=()=>{if(!skip&&!twice)turn(!over)};
+  get('#keep-turn').onclick=()=>{
+    if(twice)return;
     turn(!over);say(over?'Показан оборот открытки':'Показана лицевая сторона открытки');
   };
   field.oninput=()=>{
@@ -398,7 +398,7 @@ function mount(finale,fresh){
   };
   get('.keep-chips').onclick=e=>{
     const end=e.target.dataset.end;
-    if(!end||e.detail>1)return;
+    if(!end||twice)return;
     if(state.end[p.id]===end)delete state.end[p.id];else state.end[p.id]=end;
     persist();drawJourney();
     if(state.end[p.id])showBack();

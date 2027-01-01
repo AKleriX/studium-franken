@@ -20,7 +20,8 @@
 body,h1,h2,h3,h4,p,figure,ul,ol,dl,dd,fieldset{margin:0}
 body{min-width:0;overflow-x:hidden;overflow-x:clip}.reading body{overflow:hidden}
 [hidden]{display:none!important}
-a,button,summary,select{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+a,button,summary,select{font:inherit;color:inherit;cursor:pointer}
+a,button,summary,select,label,input{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 input,textarea{font:inherit;color:inherit}
 a{text-decoration:none}
 button{border:none;background:none;padding:0;letter-spacing:inherit;text-align:inherit}
@@ -260,7 +261,7 @@ input[type=range]::-moz-range-thumb{width:1.75rem;height:1.75rem;border-radius:5
 .spark .icon{width:100%;height:100%}
 .travelling-save{width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;background:#ff83b6;color:var(--ink);box-shadow:0 4px 12px #3b09272c}
 .travelling-save .icon{width:18px;height:18px;fill:currentColor}
-.courier{position:fixed;left:0;top:0;z-index:36;width:78px;height:58px;margin:-44px 0 0 -39px;pointer-events:none;filter:drop-shadow(0 10px 5px #6b3a4e40)}
+.courier{position:absolute;left:0;top:0;z-index:36;width:78px;height:58px;margin:-44px 0 0 -39px;pointer-events:none;filter:drop-shadow(0 10px 5px #6b3a4e40)}
 .courier svg{width:100%;height:100%;overflow:visible}
 
 /* ---------- Study and permit ---------- */
@@ -374,7 +375,7 @@ details[open]:not(.folding)>summary>.icon{background:var(--rose);box-shadow:none
 .own-form textarea,.own-form [role=status] input{width:100%;resize:vertical}
 .own-form select{appearance:auto;-webkit-appearance:auto}
 .own-form [role=status]{margin-top:.8rem;font-weight:700}
-.own-form .sidenote{margin-top:.5rem}
+.own-form .sidenote{margin-top:.5rem}.own-form .sidenote b{color:var(--ink)}
 #own-status .ics{margin:.5rem .4rem 0 0}
 
 /* ---------- Links under a text ---------- */
@@ -475,21 +476,28 @@ details summary{list-style:none}
 .empty-state p{max-width:24rem}
 .empty-state img{width:10rem;mix-blend-mode:multiply;transform:rotate(-5deg)}
 #panel .envelopes{margin-top:1.8rem}
-/* A long German word unfolds like a paper strip */
+/* A long German word unfolds like a paper strip, on a card right under the line of the word. The lines must not break anew when the card comes. */
+.unfolds.unfolds{display:flow-root;text-wrap:wrap}
 .word{display:inline;font:inherit;font-weight:700;color:inherit;border-bottom:2px dotted var(--hot);padding-bottom:.05em;text-align:inherit;letter-spacing:inherit}
 .word[aria-expanded=true]{border-bottom-style:solid}
 .whole{white-space:nowrap}
 .whole>.word{white-space:normal}
-.harp{margin:.75rem 0 .95rem;white-space:normal;scroll-margin:1rem}
+.harp{float:left;width:calc(100% + 1.1rem);margin:0 -.55rem;overflow:hidden;white-space:normal;text-align:left;font-size:1rem;font-weight:400;letter-spacing:-.01em}
+.harp-card{--at:2rem;position:relative;display:block;width:fit-content;max-width:min(100%,31rem);margin:.62rem 0 .6rem;padding:.8rem .85rem .78rem;border:1.5px solid #dc93b1;border-radius:.45rem;background:#fff3f8;color:var(--ink)}
+.harp-card::before{content:"";position:absolute;left:var(--at);top:-.5rem;width:.9rem;height:.9rem;margin-left:-.45rem;transform:rotate(45deg);background:#fff3f8;border:1.5px solid #dc93b1;border-width:1.5px 0 0 1.5px}
+.sense{display:block;margin-top:.6rem;font-size:.98rem;line-height:1.5;color:var(--text)}
 .folds{display:flex;max-width:100%;perspective:46rem}
-.fold{flex:0 1 auto;min-width:0;padding:.55rem .8rem .6rem;border:1.4px solid var(--ink);background:#fffefb;text-align:center;overflow-wrap:anywhere;transform-origin:0 50%;transition:rotate .62s cubic-bezier(.2,1.2,.4,1) calc(var(--n)*70ms),margin .5s var(--ease) calc(var(--n)*50ms)}
+.fold{flex:0 1 auto;min-width:min-content;padding:.55rem .8rem .6rem;border:1.4px solid var(--ink);background:#fffefb;text-align:center;overflow-wrap:normal;transform-origin:0 50%;transition:rotate .62s cubic-bezier(.2,1.2,.4,1) calc(var(--n)*70ms),margin .5s var(--ease) calc(var(--n)*50ms)}
 .fold+.fold{margin-left:-1.4px}
 .fold:nth-child(even){background:#ffe1ec;transform-origin:100% 50%}
 .fold b{display:block;font-size:1.08rem;line-height:1.25;letter-spacing:-.02em}
 .fold small{display:block;margin-top:.12rem;font-size:.85rem;line-height:1.3;color:#6b324c}
 .harp.shut .fold{rotate:0 1 0 82deg}
 .harp.shut .fold:nth-child(even){rotate:0 1 0 -82deg}
-.panel-guts .harp p,.harp p{margin-top:.55rem;font-size:.98rem;line-height:1.5}
+.tall .folds{flex-direction:column;width:fit-content}
+.tall .fold{min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .45rem;padding:.3rem .55rem .35rem;text-align:left;overflow-wrap:anywhere;transform-origin:50% 0}
+.tall .fold+.fold{margin:-1.4px 0 0}
+.tall.shut .fold,.tall.shut .fold:nth-child(even){rotate:1 0 0 -82deg}
 #notice{position:fixed;bottom:calc(1.7rem + env(safe-area-inset-bottom));left:50%;z-index:20;transform:translate(-50%,1rem);background:var(--ink);color:white;opacity:0;pointer-events:none;transition:opacity .25s,transform .33s var(--spring);font-size:.95rem;line-height:1.35;border-radius:2rem;padding:.92rem 1.4rem;text-align:center;width:max-content;max-width:90%}
 #notice.visible{transform:translate(-50%,0);opacity:1}
 #panel #notice{left:auto;right:calc(min(52.5rem,95vw)/2);transform:translate(50%,1rem);max-width:min(46rem,84vw)}
@@ -902,6 +910,8 @@ html:not(.ready),html:not(.ready) body{overflow-anchor:none}
  .end{gap:1.25rem;padding:2.3rem 0 1rem}
  #panel{--gutter:5.5vw}
  .d-shell{width:100%;transform-origin:50% 100%}
+ /* The drawer covers the whole screen here. A blur behind it would only cost time with every movement. */
+ #panel::backdrop{backdrop-filter:none;-webkit-backdrop-filter:none}
  #panel #notice{right:50%}
  .panel-top{padding-block:.68rem;gap:.71rem;min-height:4.2rem}
  .panel-caption span:first-child{font-size:.81rem;letter-spacing:.04em}
@@ -935,6 +945,7 @@ html:not(.ready),html:not(.ready) body{overflow-anchor:none}
  .fav-row button:first-child{font-size:1.06rem;gap:.68rem}
  .fav-row{gap:.67rem}
  .fold{padding-inline:.55rem}
+ .harp-card{width:auto}
 }
 @media screen and (max-width:43.75rem){
  #dates:not(.full) .later{display:none}
@@ -1037,7 +1048,11 @@ html:not(.ready),html:not(.ready) body{overflow-anchor:none}
  .event summary{display:block;min-height:0}
  .what{margin-top:.5rem}
 }
-@media(max-width:11rem){.whole{white-space:normal}}
+@media(max-width:11rem){
+ .whole{white-space:normal}
+ .panel-top{gap:.3rem}
+ #panel-prev{gap:.25rem;padding:.6rem .6rem .6rem .5rem;font-size:.85rem}
+}
 /* The buttons under the photo stay under the pointer when something opens below them. */
 @media(min-width:43.76rem){
  .hero-inner{grid-template-rows:auto 1fr}

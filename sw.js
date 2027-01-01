@@ -2,7 +2,7 @@
 // A copy of the guide for a visit without a connection. With a connection the network always comes first.
 // The list is written by tools/build.py. version changes with any of the files, assets is their number after ?v=.
 // <files>
-const version='a96b17fa',assets='03cf9c25',files=[
+const version='ea49c683',assets='894e15c1',files=[
 './', 'cover.js', 'guide.js', 'keepsake.css', 'keepsake.js', 'letter.css', 'letter.js', 'living.js', 'places.js',
 'routes.js', 'sheet.css', 'sheet.js', 'site.js', 'style.css', 'town.css', 'town.js', 'art/bamberg.webp',
 'art/book.webp', 'art/erlangen.webp', 'art/globe.webp', 'art/icon-180.png', 'art/icon-192.png', 'art/index.webp',

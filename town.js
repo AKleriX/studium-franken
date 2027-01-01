@@ -195,6 +195,8 @@ function paperPlane({layer,floor,ground,size,calm}){
   const side=(a,b,c)=>(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
   const FACES=[[0,1,2],[0,2,3],[0,3,4],[0,4,5]];
   function draw(){
+    // On paper the town has no width, there is nothing to draw.
+    if(!(far>0))return;
     const {x,d,h,yaw,pitch,roll,lift,show,dark,small}=now,k=wide(x,d)*small,cy=cos(yaw),sy=sin(yaw),cp=cos(pitch),sp=sin(pitch),cr=cos(roll),sr=sin(roll);
     // Along the plane, to its right and up from it. In the air the tips of the wings rise.
     const F=[cy*cp,sy*cp,sp],R=[sy*cr+cy*sp*sr,-cy*cr+sy*sp*sr,-cp*sr],U=[sy*sr-cy*sp*cr,-cy*sr-sy*sp*cr,cp*cr],tip=.034+.2*lift;
@@ -572,7 +574,7 @@ function pose(i,to,delay=0){
 }
 // The town in the other lights is drawn in quiet moments, before the ring is turned.
 function prepare(v=0,of=layers){
-  (window.requestIdleCallback||(f=>setTimeout(f,300)))(()=>{
+  whenIdle(()=>{
     if(of!==layers)return;
     if(v<LIGHTS.length){bring(v);prepare(v+1,of);return}
     stage.classList.add('warm');setTimeout(()=>stage.classList.remove('warm'),200);
@@ -659,15 +661,32 @@ function drawStrip(){
 const EDGE_IN=.25;
 const bar=i=>`<div class="town-bar" style="--tone:${INKS[i]}"><div>${TUNE[i].map(([b,n])=>`<i style="left:${((b-starts(i)+EDGE_IN)/beats(i)*100).toFixed(1)}%;top:${(TONES.indexOf(n)/6*100).toFixed(1)}%"></i>`).join('')}</div><small>${i+1}</small></div>`;
 const COMB=`<svg viewBox="0 0 36 130" preserveAspectRatio="none"><g fill="#e7e0ea" stroke="${K}" stroke-width="1.6">${TONES.map((_,n)=>`<path d="M20 ${18.5+n*11.25}h13l2.5 3.5-2.5 3.5H20Z"/>`).join('')}</g><path d="M3 5q0-3 3-3h13q3 0 3 3v120q0 3-3 3H6q-3 0-3-3Z" fill="${G}"/><path d="M15 2h4q3 0 3 3v120q0 3-3 3h-4Z" fill="${G2}"/><path d="M3 5q0-3 3-3h13q3 0 3 3v120q0 3-3 3H6q-3 0-3-3Z" fill="none" stroke="${K}" stroke-width="2.2"/><path d="M9 112h.1M9 118h.1" stroke="${K}" stroke-width="3" stroke-linecap="round"/></svg><svg class="town-crank" viewBox="-20 -20 40 40"><path d="M0 0 12-9" stroke="${K}" stroke-width="7" stroke-linecap="round"/><path d="M0 0 12-9" stroke="#c9bfcd" stroke-width="3" stroke-linecap="round"/><circle r="4.2" fill="${G}" stroke="${K}" stroke-width="2"/><circle cx="12" cy="-9" r="5" fill="${P}" stroke="${K}" stroke-width="2"/></svg>`;
-// A small metal tongue: soft attack, a few partials, quiet.
-function pluck(audio,out,midi,when){
-  const f=440*2**((midi-69)/12);
-  [[1,.26,1.6],[2,.06,.9],[6.27,.028,.2]].forEach(([k,loud,long])=>{
-    const o=audio.createOscillator(),g=audio.createGain();
-    o.frequency.value=f*k;
-    g.gain.setValueAtTime(0,when);g.gain.linearRampToValueAtTime(loud,when+.006);g.gain.exponentialRampToValueAtTime(1e-4,when+long);
-    o.connect(g);g.connect(out);o.start(when);o.stop(when+long);
+// The song is put together as a recording, 16 bit and one channel, and played like any other one. An iPhone whose ringer is off keeps the sounds of an AudioContext silent, a recording it plays.
+const RATE=22050,LEAD=.08,RING=1.6,tongues={};
+// A small metal tongue: soft attack, a few partials.
+function tongue(midi){
+  const sum=new Float32Array(RING*RATE),f=440*2**((midi-69)/12),attack=.006*RATE;
+  [[1,.42,1.6],[2,.096,.9],[6.27,.045,.2]].forEach(([k,loud,long])=>{
+    const w=2*Math.PI*f*k/RATE,n=long*RATE,fall=(1e-4/loud)**(1/(n-attack));
+    for(let i=0,g=loud;i<n;i++)sum[i]+=Math.sin(w*i)*(i<attack?loud*i/attack:g*=fall);
   });
+  return sum;
+}
+function record(bars){
+  const length=LEAD+bars.reduce((s,i)=>s+beats(i),0)*BEAT+RING,wav=new Int16Array(22+Math.ceil(length*RATE)),size=wav.byteLength;
+  const head=new DataView(wav.buffer),text=(at,s)=>[...s].forEach((c,i)=>head.setUint8(at+i,c.charCodeAt(0)));
+  text(0,'RIFF');text(8,'WAVEfmt ');text(36,'data');
+  [[4,size-8],[16,16],[24,RATE],[28,RATE*2],[40,size-44]].forEach(([at,v])=>head.setUint32(at,v,true));
+  [[20,1],[22,1],[32,2],[34,16]].forEach(([at,v])=>head.setUint16(at,v,true));
+  let t=LEAD;
+  bars.forEach(i=>{
+    TUNE[i].forEach(([b,midi])=>{
+      const sound=tongues[midi]??=tongue(midi),from=22+Math.round((t+(b-starts(i))*BEAT)*RATE);
+      for(let k=0;k<sound.length;k++)wav[from+k]+=sound[k]*32767;
+    });
+    t+=beats(i)*BEAT;
+  });
+  return new Blob([wav],{type:'audio/wav'});
 }
 // The bird of the song comes flying with the first bar, sits down on the roof of every bar and leaves after the last one.
 const BIRD=`<svg class="town-bird" viewBox="0 0 68 52" fill="none" stroke="${K}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M31 40v9M38 39v10M28 49h6M35 49h6" stroke-width="2"/><path d="M3 15 20 24 12 33Z" fill="${INKS[1]}"/><path d="M12 33 22 20 37 9Q46 3 52 10L54 16Q53 35 38 40 22 44 12 33Z" fill="${C}"/><path d="M24 41Q40 38 53 20 52 35 38 40 31 42 24 41Z" fill="#e6dbe6" stroke="none"/><path d="M12 33 22 20 37 9Q46 3 52 10L54 16Q53 35 38 40 22 44 12 33Z"/><circle cx="46" cy="12" r="1.8" fill="${K}" stroke="none"/><path d="M58 15l9 2-2 10-9-2Z" fill="${C}" stroke-width="1.8"/><path d="M52 10 61 14 54 17Z" fill="${G}"/><path class="town-wing" d="M20 25 41 22 32 34Q24 34 20 25Z" fill="${P}"/></svg>`;
@@ -690,18 +709,12 @@ function flit(goal,away=false){
   if(away)vanish(bird,way);
 }
 function sing(){
-  const bars=doneBars(),run={bars,timer:0,audio:null,watch:new MutationObserver(()=>{if(dialog.open)hush()})};
-  try{
-    const audio=run.audio=new (window.AudioContext||window.webkitAudioContext)();
-    run.out=audio.createGain();run.out.gain.value=.8;run.out.connect(audio.destination);audio.resume().catch(()=>{});
-    let t=run.from=audio.currentTime+.08;
-    bars.forEach(i=>{TUNE[i].forEach(([b,n])=>pluck(audio,run.out,n,t+(b-starts(i))*BEAT));t+=beats(i)*BEAT});
-  }catch{run.audio=null}
+  const bars=doneBars(),run={bars,timer:0,sound:null,watch:new MutationObserver(()=>{if(dialog.open)hush()})};
   playing=run;
   run.watch.observe(dialog,{attributes:true,attributeFilter:['open']});
   // Milliseconds since the first note, by the clock of the sound where there is one: timers come late, the picture may not fall behind.
-  const start=performance.now()+80,time=()=>run.audio?.state==='running'?(run.audio.currentTime-run.from)*1000:performance.now()-start;
-  let due=0;
+  const time=()=>run.sound?.currentTime?(run.sound.currentTime-LEAD)*1000:performance.now()-start;
+  let due=0,start=0;
   const step=n=>{
     strip.querySelector('.now')?.classList.remove('now');
     if(n===bars.length){hush(true);return}
@@ -719,7 +732,31 @@ function sing(){
     due+=long;
     run.timer=setTimeout(step,Math.min(long+99,due-time()),n+1);
   };
-  step(0);drawStrip();
+  // The picture waits for the first tick of the sound, but not for long. Without a sound it goes on alone.
+  const begin=()=>{if(playing===run&&!start){clearTimeout(run.timer);start=performance.now()+LEAD*1000;step(0)}};
+  const listen=()=>{if(playing===run&&!start){if(run.sound?.currentTime)begin();else requestAnimationFrame(listen)}};
+  run.timer=setTimeout(begin,600);
+  const fail=()=>{if(playing===run&&run.sound){silence(run);run.sound=null;notice('Браузер не дал включить звук');begin()}};
+  try{
+    const sound=new Audio(),file=document.createElement('source');
+    // A browser cannot always tell the type of an address like this, so it is named.
+    file.type='audio/wav';file.src=URL.createObjectURL(record(bars));sound.append(file);
+    run.sound=sound;
+    sound.onplaying=listen;
+    // A recording stops by itself at its end, and when a call comes or the headphones are pulled out.
+    sound.onpause=()=>{if(playing===run)hush();else silence(run)};
+    file.onerror=fail;sound.play()?.catch(fail);
+  }catch{begin()}
+  drawStrip();
+}
+// The songs whose last note still rings.
+const ringing=new Set();
+// Muted, the recording leaves the lock screen of an iPhone, and the next one asks for the sound anew. Without its source its memory is free again.
+function silence(run){
+  const {sound}=run,file=sound.firstChild;
+  clearTimeout(run.timer);ringing.delete(run);
+  sound.onpause=null;sound.pause();sound.muted=true;
+  if(file){URL.revokeObjectURL(file.src);file.remove();sound.load()}
 }
 function hush(over=false){
   const run=playing;
@@ -728,10 +765,12 @@ function hush(over=false){
   strip.querySelector('.now')?.classList.remove('now');
   stop(comb);comb.hidden=true;
   flit({x:cam.w-40,y:-cam.h*.12,s:cam.w/1000},true);
-  if(run.audio){
-    // At the end the last note rings out, a song that is broken off fades quickly, without a click. A hidden page may get no more timers.
-    if(!over)run.out.gain.setTargetAtTime(0,run.audio.currentTime,.02);
-    if(document.hidden)run.audio.close();else setTimeout(()=>run.audio.close(),over?1500:180);
+  if(run.sound){
+    // At the end the last note rings out. Safari 15.4 does not always tell when a recording is over, so a timer stands by.
+    if(over&&run.sound.currentTime){ringing.add(run);run.timer=setTimeout(silence,RING*1000+900,run)}
+    // A song that is broken off fades quickly, without a click. A hidden page may get no more timers.
+    else if(document.hidden)silence(run);
+    else for(let k=1;k<7;k++)setTimeout(()=>{if(k<6)run.sound.volume=1-k/5;else silence(run)},k*12);
   }
   drawStrip();
 }
@@ -883,7 +922,7 @@ function mount(root){
   };
   setInterval(present,2e4);
   document.addEventListener('visibilitychange',()=>{
-    if(document.hidden){hush();return}
+    if(document.hidden){hush();ringing.forEach(silence);return}
     present();play();
   });
 }

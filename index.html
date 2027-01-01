@@ -30,12 +30,12 @@
   <link rel="preload" href="fonts/bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/title-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="art/nuremberg.webp" as="image" fetchpriority="high">
-  <link rel="stylesheet" href="style.css?v=03cf9c25">
-  <link rel="preload" href="guide.js?v=03cf9c25" as="script">
-  <link rel="preload" href="places.js?v=03cf9c25" as="script">
-  <link rel="preload" href="routes.js?v=03cf9c25" as="script">
-  <link rel="preload" href="site.js?v=03cf9c25" as="script">
-  <link rel="preload" href="cover.js?v=03cf9c25" as="script">
+  <link rel="stylesheet" href="style.css?v=894e15c1">
+  <link rel="preload" href="guide.js?v=894e15c1" as="script">
+  <link rel="preload" href="places.js?v=894e15c1" as="script">
+  <link rel="preload" href="routes.js?v=894e15c1" as="script">
+  <link rel="preload" href="site.js?v=894e15c1" as="script">
+  <link rel="preload" href="cover.js?v=894e15c1" as="script">
   <noscript><style>.js-only{display:none}.fallback{display:block}</style></noscript>
   <script>
   // The opening waits until the scripts have done their work, at most a second. Otherwise it stumbles on the first visit.
@@ -514,7 +514,7 @@
     function next(){
       if(i===files.length)return;
       var s=document.createElement('script');
-      s.src=files[i]+'.js?v=03cf9c25'+(tries?'&again='+tries:'');
+      s.src=files[i]+'.js?v=894e15c1'+(tries?'&again='+tries:'');
       s.onload=function(){i++;tries=0;next()};
       s.onerror=function(){s.remove();if(++tries<3)setTimeout(next,600*tries);else root.classList.add(root.classList.contains('ready')?'uncovered':'stuck')};
       document.body.appendChild(s);

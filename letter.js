@@ -245,9 +245,11 @@ const innerHtml=()=>{
   const sent=sentOn();
   return (sent?sentHtml():`<p class="panel-lead">${page.item.brief}</p>`)+(!sent||page.shown?toHtml()+sheetHtml():'');
 };
-function draw(lit=false){
+// menu: the menu that was just used and stays in its place.
+function draw(lit=false,menu=''){
   page.lit=lit;page.open='';page.armed='';
-  page.root.innerHTML=innerHtml();markWords(page.root);fresh();
+  if(menu)drawAround(menu,page.root,innerHtml());else page.root.innerHTML=innerHtml();
+  markWords(page.root);fresh();
 }
 // The form of the letter has changed. Everything around the sheet stays as it was, and a lamp that is on stays on.
 function redo(){
@@ -309,7 +311,7 @@ const tell=(text,long=false)=>{const p=find('#letter-left');if(!p)return;if(p.te
 const count=()=>{clearTimeout(page.timer);if(page.root.isConnected)tell(leftText(page.keys.filter(k=>isEmpty(k)).length))};
 function changed(){page.armed='';page.erased=null;paint();count()}
 const blankOf=k=>find(`.letter-front [data-field="${k}"]`);
-// A strip that replaces another one under the same paragraph takes over its height.
+// A strip that replaces another one under the same line takes over its height.
 function unroll(strip,from=0){
   tween(strip,[{height:from+'px',opacity:from?1:.2},{height:strip.offsetHeight+'px',opacity:1}],240);
   tween(strip.firstElementChild,from?[{opacity:.2,transform:'translateX(14px)'},{opacity:1,transform:'none'}]:[{transform:'perspective(44rem) rotateX(-58deg)'},{transform:'none'}],320);
@@ -348,10 +350,16 @@ function routeBits(k){
   box.innerHTML=w.ready?`<button type="button" data-put="${escapeText(w.ready)}">Вернуть: <span lang="de">${escapeText(w.ready)}</span></button>`:'';
   find('#letter-open').textContent=k==='start'&&w.route&&facts[w.route].open.includes('start')?'Дату по этому маршруту надо уточнить.':'';
 }
+// The strip stands right under the line with the blank. Safari may break a line at a float, so the mark after the word stays with the word.
+function putUnder(slot,strip){
+  const rest=slot.nextSibling,end=rest?.nodeType===3?rest.data.search(/[ \n]|$/):0;
+  if(end&&end<rest.length)rest.splitText(end);
+  (end?rest:slot).after(strip);
+}
 function openStrip(k,from=blankOf(k)){
   if(page.open===k){closeStrip(true);return}
   if(page.lit)shine(false);
-  const word=from.nextElementSibling,was=word.getBoundingClientRect().top,pair=from.closest('.letter-pair'),old=find('#letter-strip'),high=old?.previousElementSibling===pair?old.offsetHeight:0;
+  const word=from.nextElementSibling,last=()=>[...word.getClientRects()].pop(),was=word.getBoundingClientRect().top,old=find('#letter-strip'),high=old&&Math.abs(old.getBoundingClientRect().top-last().bottom)<14?old.offsetHeight:0;
   closeStrip(false);
   page.open=k;page.armed='';
   from.setAttribute('aria-expanded','true');
@@ -360,23 +368,25 @@ function openStrip(k,from=blankOf(k)){
     paint();strip=page.root.querySelector(`[data-ask="${k}"]`);target=strip.querySelector('button');
   }else{
     strip=document.createElement('form');strip.className='letter-strip';strip.id='letter-strip';strip.noValidate=true;
-    strip.innerHTML=stripHtml(k);pair.after(strip);routeBits(k);
+    strip.lang='ru';strip.innerHTML=stripHtml(k);putUnder(from.closest('.letter-slot'),strip);routeBits(k);
     strip.onsubmit=e=>{e.preventDefault();onward(k)};
     target=strip.querySelector('#letter-input');
   }
   find('#letter-desk').classList.add('writing');
   // A strip that closed further up must not carry the word away from the finger.
   dialog.scrollTop+=word.getBoundingClientRect().top-was;
-  // The arrow points at the word, so it is shown only if the word stands in the line above.
-  const box=strip.getBoundingClientRect(),lines=document.createRange();
-  lines.selectNodeContents(word.closest('p'));
-  const at=[...word.getClientRects()].pop(),end=Math.max(...Array.from(lines.getClientRects(),r=>r.bottom));
-  strip.classList.toggle('apart',end>at.bottom+8);
+  const box=strip.getBoundingClientRect(),at=last();
+  // The question about a whole sentence stands under the paragraph. Its arrow is shown only if the sentence ends there as well.
+  if(k[0]==='?'){
+    const lines=document.createRange();
+    lines.selectNodeContents(word.closest('p'));
+    strip.classList.toggle('apart',Math.max(...Array.from(lines.getClientRects(),r=>r.bottom))>at.bottom+8);
+  }
   strip.style.setProperty('--at',Math.max(18,Math.min(box.width-18,at.left+Math.min(at.width,90)/2-box.left))+'px');
   target.focus({preventScroll:true});
   if(target.value)target.setSelectionRange(target.value.length,target.value.length);
   if(k[0]!=='?')unroll(strip,high);
-  page.seen=[word,strip];inSight();
+  page.seen=[word,strip];page.until=performance.now()+1500;inSight();
 }
 // Brings the word and its strip on the screen, above the keyboard of a phone.
 function inSight(){
@@ -387,7 +397,8 @@ function inSight(){
     by=Math.max(low>0?Math.min(low,Math.max(0,top)):Math.min(0,top),start+inner.offsetTop+field.offsetTop+field.offsetHeight-edge);
   if(by)dialog.scrollBy({top:by,behavior:reduce()?'auto':'smooth'});
 }
-window.visualViewport?.addEventListener('resize',inSight);
+// The keyboard comes up a moment later. Whatever changes after that, the reader may have scrolled on.
+window.visualViewport?.addEventListener('resize',()=>{if(performance.now()<page?.until)inSight()});
 // The next empty blank after this one, then the ones before it. After the last one the main button.
 function onward(k){
   const {keys}=page,i=keys.indexOf(k),next=[...keys.slice(i+1),...keys.slice(0,i)].find(x=>isEmpty(x));
@@ -398,7 +409,8 @@ function onward(k){
 }
 function decide(k,choice){
   state.own[k]=choice;persist();
-  closeStrip(false);changed();onward(k);
+  // With a finger the next blank would bring up the keyboard, and nobody has asked for it.
+  closeStrip(byFinger);changed();if(!byFinger)onward(k);
 }
 
 // ---------- Held up to the light ----------
@@ -428,18 +440,20 @@ function mailto(){
   const code=t=>encodeURIComponent(t.replace(/\n/g,'\r\n')),head=urls[page.send.key]+'?subject='+code(clean(page.item.subject.de)),href=head+'&body='+code(wholeText());
   return href.length>2000?{href:head,cut:true}:{href};
 }
-// Empty blanks stop only the first press, the letter may be finished somewhere else.
-function guarded(act,keys,verb){
+// Empty blanks stop only the first press, the letter may be finished somewhere else. The bar at the edge of the screen comes along to the first of them.
+// A button below the sheet would be left behind, so there the page stays and the message stands above it.
+function guarded(pressed,act,keys,verb){
   const gaps=keys.filter(k=>isEmpty(k));
   if(!gaps.length||page.armed===act){page.armed='';return false}
   if(page.lit)shine(false);
   closeStrip(false);
   page.armed=act;
+  clearTimeout(page.timer);
+  steady(pressed,()=>tell(`${leftText(gaps.length)}. Чтобы ${verb} как есть, нажми ещё раз «${{copy:'Скопировать текст',subject:'Скопировать тему',mail:'Открыть в почте'}[act]}».`,true));
+  if(!pressed.closest('#letter-bar')){find('#letter-left').scrollIntoView({block:'nearest',behavior:reduce()?'auto':'smooth'});return true}
   const b=blankOf(gaps[0]),word=b.nextElementSibling;
   b.focus({preventScroll:true});word.scrollIntoView({block:'center',behavior:reduce()?'auto':'smooth'});
   tween(word,[{backgroundColor:'#ff8cb9'},{backgroundColor:'#ffe0ec'}],900);
-  clearTimeout(page.timer);
-  tell(`${leftText(gaps.length)}. Чтобы ${verb} как есть, нажми ещё раз «${{copy:'Скопировать текст',subject:'Скопировать тему',mail:'Открыть в почте'}[act]}».`,true);
   return true;
 }
 async function copyText(text,done,pressed){
@@ -577,10 +591,10 @@ const acts={
   light(b){shine(!page.lit);if(!b.offsetWidth)find('.letter-lamp').focus({preventScroll:true})},
   shut(){closeStrip(true)},
   spot(b){copyText(b.dataset.text,'Адрес скопирован',b)},
-  copy(b){if(!guarded('copy',page.keys,'скопировать'))copyText(wholeText(),page.send.kind==='form'?'Текст скопирован. Вставь его в форму.':'Текст скопирован',b)},
-  subject(){if(!guarded('subject',keysOf({subject:page.item.subject,body:[]}).filter(k=>page.keys.includes(k)),'скопировать'))copyText(clean(page.item.subject.de),'Тема скопирована')},
+  copy(b){if(!guarded(b,'copy',page.keys,'скопировать'))copyText(wholeText(),page.send.kind==='form'?'Текст скопирован. Вставь его в форму.':'Текст скопирован',b)},
+  subject(b){if(!guarded(b,'subject',keysOf({subject:page.item.subject,body:[]}).filter(k=>page.keys.includes(k)),'скопировать'))copyText(clean(page.item.subject.de),'Тема скопирована')},
   mail(b,e){
-    if(guarded('mail',page.keys,'открыть')){e.preventDefault();return}
+    if(guarded(b,'mail',page.keys,'открыть')){e.preventDefault();return}
     clearTimeout(page.timer);
     if(mailto().cut)copyText(wholeText(),'Письмо длинное, поэтому в почту уходит только тема. Текст скопирован, вставь его.');
     else tell('Если почта не открылась, скопируй тему и текст.',true);
@@ -609,7 +623,7 @@ const acts={
   // The plan is marked behind the drawer, the reader stays with the letter.
   step(b){
     const i=+b.dataset.i;
-    mark(i,true);if(cursor===i)cursor=firstPending();
+    mark(i,true);if(cursor===i)cursor=nextAfter(i);
     persist();drawJourney();renderDates();
     page.marked=i+1;draw();find('#letter-step').focus({preventScroll:true});
   }
@@ -633,12 +647,12 @@ panels.letterSheet.mount=(root,id)=>{
   el.addEventListener('click',e=>{
     const b=e.target.closest('button,a'),d=b?.dataset;
     // The second half of a double click does not count: it would close the strip again, pass the guard or hit a button that has just appeared.
-    if(e.detail>1&&(d?.act||d?.decide||e.target.closest('.letter-slot'))){e.preventDefault();return}
+    if(twice&&(d?.act||d?.decide||e.target.closest('.letter-slot'))){e.preventDefault();return}
     if(!b)return;
     if(d.open==='follow'){state.own['follow.letter']=page.id;persist()}
     else if(d.open)unfold=d.open===page.about?d.open:'';
     else if(d.field)openStrip(d.field,b);
-    else if(d.put!==undefined){const input=find('#letter-input');input.value=d.put;keep(page.open,d.put);changed();routeBits(page.open);if(!b.isConnected)input.focus({preventScroll:true})}
+    else if(d.put!==undefined){const input=find('#letter-input');input.value=d.put;keep(page.open,d.put);changed();routeBits(page.open);if(!b.isConnected&&!byFinger)input.focus({preventScroll:true})}
     else if(d.decide)decide(b.closest('[data-ask]').dataset.ask,d.decide);
     else if(d.act)acts[d.act](b,e);
   });
@@ -656,7 +670,7 @@ panels.letterSheet.mount=(root,id)=>{
     }else if(t.id==='letter-route'){
       state.own[page.id+'@'+groupOf(page.open)[0]]=t.value;persist();changed();
       find('#letter-input').value=wordOf(page.open).raw;routeBits(page.open);
-    }else if(t.id==='letter-about'){state.own['follow.letter']=t.value;persist();const {shown}=page;setUp('follow',el,t.value);page.shown=shown;draw();(find('#letter-about')||find('#letter-when')).focus({preventScroll:true})}
+    }else if(t.id==='letter-about'){state.own['follow.letter']=t.value;persist();const {shown}=page;setUp('follow',el,t.value);page.shown=shown;draw(false,'#letter-about');if(!find('#letter-about'))find('#letter-when').focus({preventScroll:true})}
     else if(t.id==='letter-day')newDay(t);
   });
   const lead=e=>{
@@ -719,7 +733,7 @@ function openShow(opener){
   box.onclick=e=>{
     const b=e.target.closest('button');
     // The second half of the double click that opened the card does not count.
-    if(e.detail<2)used=true;
+    if(!twice)used=true;
     if(b&&used)b.dataset.by?turn(+b.dataset.by):close();
   };
   box.onchange=e=>{upright=e.target.checked;box.classList.toggle('upright',upright)};
@@ -771,7 +785,7 @@ panels.counter.mount=root=>{
     state.card=Array.from(el.querySelectorAll('input:checked'),i=>+i.value);
     persist();$('#letter-picked').textContent=pickedText(state.card.length);
   });
-  el.addEventListener('click',e=>{const b=e.target.closest('[data-card]');if(b&&e.detail<2)b.dataset.card==='show'?openShow(b):printCard()});
+  el.addEventListener('click',e=>{const b=e.target.closest('[data-card]');if(b&&!twice)b.dataset.card==='show'?openShow(b):printCard()});
 };
 // Words typed in another tab. The core has already taken them over.
 addEventListener('storage',e=>{if(e.key===routesKey&&page?.root?.isConnected){if(page.form!==formOf(page.id))redo();else paint()}});
